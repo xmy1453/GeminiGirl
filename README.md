@@ -1,4 +1,4 @@
-# GeminiGirl (v0.1.5.5) —— 基于 Antigravity 的多平台拟人陪伴机器人插件
+# GeminiGirl (v0.1.5.6) —— 基于 Antigravity 的多平台拟人陪伴机器人插件
 
 GeminiGirl 是一款专为 **Google Antigravity 2.0** 打造的轻量、高拟人度、全中文注释的多平台聊天陪伴机器人插件。支持通过官方 Sidecar / Connect API / Python SDK 直连本地 Antigravity 运行时，并内置第三方 API（OpenAI / Anthropic / Gemini 标准格式）备用与额度自动降级切换。
 
@@ -65,7 +65,7 @@ GeminiGirl/
 ├── tests/                      # 全量单元测试
 ├── config.example.json         # 配置示例
 ├── mcp_config.json             # MCP Server 配置模板
-├── plugin.json                 # 插件清单 (v0.1.5.5)
+├── plugin.json                 # 插件清单 (v0.1.5.6)
 ├── pyproject.toml              # Python 包配置
 └── requirements.txt            # 依赖清单
 ```

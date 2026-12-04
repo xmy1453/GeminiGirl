@@ -272,7 +272,7 @@ class MCPStdioServer:
                         "tools": {},
                         "resources": {},
                     },
-                    "serverInfo": {"name": "gemini-girl", "version": "0.1.5.5"},
+                    "serverInfo": {"name": "gemini-girl", "version": "0.1.5.6"},
                 })
 
             if method == "ping":

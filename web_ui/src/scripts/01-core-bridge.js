@@ -59,7 +59,7 @@ async function initBridge() {
   if (inIframe) {
     try {
       const res = await postMcpRequest("ui/initialize", {
-        appInfo: { name: "GeminiGirl", version: "0.1.5.5" },
+        appInfo: { name: "GeminiGirl", version: "0.1.5.6" },
         appCapabilities: {},
         protocolVersion: "2026-01-26"
       });

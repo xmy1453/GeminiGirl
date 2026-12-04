@@ -17,7 +17,7 @@ if errorlevel 1 (
 for /f "tokens=*" %%i in ('python --version') do echo 检测到环境: %%i
 echo.
 
-set "REQ_FILE=%~dp0gemini-girl-v0.1.5.5\requirements.txt"
+set "REQ_FILE=%~dp0gemini-girl-v0.1.5.6\requirements.txt"
 if exist "%REQ_FILE%" (
     echo 正在从 requirements.txt 安装依赖...
     python -m pip install -r "%REQ_FILE%"

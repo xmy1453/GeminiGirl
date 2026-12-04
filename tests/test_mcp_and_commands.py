@@ -47,7 +47,7 @@ class TestMCPAndCommands(unittest.IsolatedAsyncioTestCase):
             lines = [json.loads(line) for line in proc.stdout.strip().splitlines() if line.strip()]
             self.assertEqual(len(lines), 5)  # notification 无返回
             self.assertEqual(lines[0]["result"]["serverInfo"]["name"], "gemini-girl")
-            self.assertEqual(lines[0]["result"]["serverInfo"]["version"], "0.1.5.5")
+            self.assertEqual(lines[0]["result"]["serverInfo"]["version"], "0.1.5.6")
             tool_names = {t["name"] for t in lines[1]["result"]["tools"]}
             self.assertIn("open_companion_studio", tool_names)
             studio_html = lines[2]["result"]["contents"][0]["text"]
