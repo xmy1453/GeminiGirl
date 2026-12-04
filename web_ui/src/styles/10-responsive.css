@@ -1,0 +1,20 @@
+/* @module 10-responsive.css */
+/* 响应式断点（900px / 720px）与减少动效适配 */
+@media (max-width: 900px) {
+  header { align-items: flex-start; }
+  .status-pills { width: 100%; order: 3; }
+  .header-tools { margin-left: 0; order: 2; }
+  main { padding-top: 18px; }
+}
+@media (max-width: 720px) {
+  .layout { min-height: 0; }
+  nav { padding: 8px; gap: 5px; }
+  .nav-btn { flex: 0 0 auto; padding: 8px 10px; }
+  .card { padding: 14px; }
+  .card-title { align-items: flex-start; flex-direction: column; }
+  .chat-box { height: min(46vh, 360px); }
+  .msg { max-width: 94%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+}

@@ -1,0 +1,12 @@
+{
+  "name": "gemini-girl",
+  "displayName": "GeminiGirl",
+  "version": "0.1.5.5",
+  "description": "基于 Antigravity 本地客户端的拟人聊天陪伴插件，支持 QQ 官方机器人与 QQ 个人号接入、模型与思考等级动态切换、第三方备用 API、双轨记忆、Skill 人设工坊、可控主动聊天、图片识别与 B 站直播陪伴。",
+  "logo": "assets/logo.svg",
+  "suggestedPrompts": [
+    "打开 GeminiGirl 可视化控制面板",
+    "帮我切换 GeminiGirl 的模型与思考等级",
+    "查看或添加一条 GeminiGirl 的长期记忆"
+  ]
+}

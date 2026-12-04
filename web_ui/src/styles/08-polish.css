@@ -1,0 +1,37 @@
+/* @module 08-polish.css */
+/* 统一组件质感与主题控件（含日志控件以外的视觉微调） */
+
+/* 统一组件质感与主题控件 */
+body { transition: background-color .2s ease, color .2s ease; }
+header { position: relative; z-index: 2; box-shadow: 0 1px 0 var(--border-color); }
+.header-tools { flex: 0 0 auto; }
+.theme-toggle {
+  min-height: 34px; padding: 6px 11px; border-radius: 999px;
+  background: var(--bg-tertiary); color: var(--text-primary);
+  border: 1px solid var(--border-color); white-space: nowrap;
+  font-size: 12px; font-weight: 600;
+}
+.theme-toggle:hover { border-color: var(--accent); color: var(--accent); }
+nav { padding: 16px 10px; }
+.nav-btn { min-height: 38px; border-radius: 9px; }
+.nav-btn.active { background: color-mix(in srgb, var(--accent) 14%, transparent); color: var(--accent); }
+main { width: 100%; max-width: 1320px; margin: 0 auto; padding: 24px clamp(16px, 2.5vw, 34px); }
+.tab-pane { gap: 18px; }
+.card { box-shadow: var(--surface-shadow); padding: 18px; gap: 14px; }
+.card-title { gap: 12px; line-height: 1.4; }
+input, select, textarea { min-height: 36px; transition: border-color .15s, box-shadow .15s, background-color .2s; }
+input:focus, select:focus, textarea:focus { outline: none; box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent); }
+button { transition: background-color .15s, border-color .15s, color .15s, transform .15s; }
+button:hover { border-color: color-mix(in srgb, var(--accent) 55%, var(--border-color)); }
+button:active { transform: translateY(1px); }
+button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.brand-badge { background: color-mix(in srgb, var(--accent) 14%, var(--bg-secondary)); color: var(--accent); border-color: color-mix(in srgb, var(--accent) 32%, var(--border-color)); }
+.nav-btn.active { font-weight: 650; }
+button.danger { background: color-mix(in srgb, var(--danger) 12%, var(--bg-secondary)); border-color: color-mix(in srgb, var(--danger) 35%, var(--border-color)); color: var(--danger); }
+.tag { background: color-mix(in srgb, var(--text-secondary) 10%, var(--bg-secondary)); }
+.tag.pin { background: color-mix(in srgb, var(--warning) 14%, var(--bg-secondary)); color: var(--warning); }
+.tag.ok { background: color-mix(in srgb, var(--success) 13%, var(--bg-secondary)); color: var(--success); }
+.toast { background: var(--bg-secondary); color: var(--text-primary); border-color: var(--accent); box-shadow: var(--surface-shadow); }
+.chat-box { background: var(--bg-primary); }
+.msg.user { background: color-mix(in srgb, var(--accent) 16%, var(--bg-secondary)); border-color: color-mix(in srgb, var(--accent) 35%, var(--border-color)); }
+details.thought-box { background: color-mix(in srgb, var(--text-secondary) 8%, var(--bg-primary)); }

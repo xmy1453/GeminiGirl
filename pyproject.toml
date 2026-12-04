@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "gemini-girl"
+version = "0.1.5.5"
+description = "基于 Antigravity 本地客户端的多平台拟人聊天陪伴机器人插件"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "aiohttp>=3.9.0",
+    "pillow>=10.0.0",
+    "edge-tts>=6.1.0",
+    "cryptography>=41.0.0",
+    "protobuf>=4.25.0",
+]
+
+[project.scripts]
+gemini-girl = "gemini_girl.main:main"
+gemini-girl-mcp = "gemini_girl.mcp_server:main"

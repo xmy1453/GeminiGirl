@@ -1,0 +1,13 @@
+{
+  "mcpServers": {
+    "gemini_girl": {
+      "command": "python",
+      "args": [
+        "-X",
+        "utf8",
+        "${PLUGIN_ROOT}/gemini_girl/mcp_server.py",
+        "--data-dir=${PLUGIN_DATA}"
+      ]
+    }
+  }
+}

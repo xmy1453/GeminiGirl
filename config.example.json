@@ -1,0 +1,68 @@
+{
+  "_comment": "GeminiGirl 全局配置示例文件（实际运行时会自动在 data/config.json 生成并热更新）",
+  "antigravity": {
+    "connection_mode": "auto",
+    "default_model": "gemini-4-carbon",
+    "default_thinking_level": "medium",
+    "bg_model": "gemini-3-flash",
+    "bg_thinking_level": "low",
+    "vision_model": "gemini-4-carbon",
+    "show_thoughts_summary": false,
+    "mute_chat_notifications": true,
+    "ls_address": "",
+    "csrf_token": ""
+  },
+  "external_providers": [
+    {
+      "id": "deepseek-backup",
+      "name": "DeepSeek 备用通道（OpenAI 格式示例）",
+      "protocol": "openai",
+      "base_url": "https://api.deepseek.com",
+      "api_key": "",
+      "models": ["deepseek-chat", "deepseek-reasoner"],
+      "default_model": "deepseek-chat",
+      "supports_vision": false,
+      "enabled": false,
+      "priority": 10
+    },
+    {
+      "id": "claude-backup",
+      "name": "Claude 备用通道（Anthropic 格式示例）",
+      "protocol": "anthropic",
+      "base_url": "https://api.anthropic.com",
+      "api_key": "",
+      "models": ["claude-sonnet-4-6", "claude-opus-4-6"],
+      "default_model": "claude-sonnet-4-6",
+      "supports_vision": true,
+      "enabled": false,
+      "priority": 20
+    }
+  ],
+  "fallback": {
+    "active_route": "antigravity",
+    "auto_fallback_on_quota": true
+  },
+  "proactive": {
+    "enabled": true,
+    "frequency_preset": "balanced",
+    "min_interval_minutes": 120,
+    "min_idle_minutes": 45,
+    "max_daily_contacts": 4,
+    "max_unanswered_streak": 2,
+    "closing_grace_minutes": 90,
+    "quiet_enabled": true,
+    "quiet_start": "23:30",
+    "quiet_end": "08:00"
+  },
+  "web_ui": {
+    "host": "127.0.0.1",
+    "port": 8765,
+    "admin_token": ""
+  },
+  "bilibili_live": {
+    "enabled": false,
+    "room_ids": [],
+    "notify_on_live_start": true,
+    "save_session_memory": true
+  }
+}
