@@ -1,0 +1,54 @@
+/* @module 01-tokens.css */
+/* 主题色板与共享样式令牌（深色 / 浅色 / 跟随系统） */
+/* =====================================================================
+   主题色板与共享样式令牌
+   ===================================================================== */
+:root {
+  color-scheme: dark;
+  --bg-primary: #10131b;
+  --bg-secondary: #171b26;
+  --bg-tertiary: #202635;
+  --text-primary: #f1f4fa;
+  --text-secondary: #a7b0c2;
+  --border-color: #2b3445;
+  --accent: #8b7cf6;
+  --accent-hover: #a295ff;
+  --success: #34d399;
+  --warning: #fbbf24;
+  --danger: #f87171;
+  --font-main: var(--font-sans, "Microsoft YaHei", "PingFang SC", system-ui, sans-serif);
+  --radius: 12px;
+  --surface-shadow: 0 10px 30px rgba(0, 0, 0, .16);
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg-primary: #f4f6fb;
+  --bg-secondary: #ffffff;
+  --bg-tertiary: #f0f2f8;
+  --text-primary: #202536;
+  --text-secondary: #667085;
+  --border-color: #dce1eb;
+  --accent: #6553d9;
+  --accent-hover: #5746ca;
+  --success: #16815e;
+  --warning: #946200;
+  --danger: #c43d4d;
+  --surface-shadow: 0 8px 24px rgba(35, 45, 70, .06);
+}
+@media (prefers-color-scheme: light) {
+  :root[data-theme="system"] {
+    color-scheme: light;
+    --bg-primary: #f4f6fb;
+    --bg-secondary: #ffffff;
+    --bg-tertiary: #f0f2f8;
+    --text-primary: #202536;
+    --text-secondary: #667085;
+    --border-color: #dce1eb;
+    --accent: #6553d9;
+    --accent-hover: #5746ca;
+    --success: #16815e;
+    --warning: #946200;
+    --danger: #c43d4d;
+    --surface-shadow: 0 8px 24px rgba(35, 45, 70, .06);
+  }
+}

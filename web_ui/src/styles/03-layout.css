@@ -1,0 +1,22 @@
+/* @module 03-layout.css */
+/* 主体布局（导航栏 / 内容区 / 选项卡容器） */
+/* 主体导航与内容区 */
+.layout { display: flex; flex: 1; min-height: 0; }
+nav {
+  width: 196px; flex-shrink: 0;
+  background: var(--bg-secondary);
+  border-right: 1px solid var(--border-color);
+  padding: 12px 8px;
+  display: flex; flex-direction: column; gap: 4px;
+}
+.nav-btn {
+  text-align: left; padding: 9px 12px; border: none; border-radius: 8px;
+  background: transparent; color: var(--text-secondary); cursor: pointer;
+  font-size: 13.5px; transition: all 0.15s;
+}
+.nav-btn:hover { background: var(--bg-tertiary); color: var(--text-primary); }
+.nav-btn.active { background: rgba(139, 124, 246, 0.2); color: #dcd6ff; font-weight: 600; }
+
+main { flex: 1; padding: 18px 22px; overflow-y: auto; max-width: 1120px; }
+.tab-pane { display: none; flex-direction: column; gap: 16px; }
+.tab-pane.active { display: flex; }

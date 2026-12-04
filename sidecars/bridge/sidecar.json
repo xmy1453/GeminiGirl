@@ -1,0 +1,10 @@
+{
+  "command": "python",
+  "args": [
+    "-X",
+    "utf8",
+    "gemini_girl/sidecar_bridge.py",
+    "--data-dir=${PLUGIN_DATA}"
+  ],
+  "restart_policy": "always"
+}

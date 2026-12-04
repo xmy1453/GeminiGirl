@@ -1,0 +1,7 @@
+/* @module 07-responsive.css */
+/* 移动端断点（首组） */
+
+@media (max-width: 720px) {
+  .layout { flex-direction: column; }
+  nav { width: 100%; flex-direction: row; overflow-x: auto; border-right: none; border-bottom: 1px solid var(--border-color); }
+}

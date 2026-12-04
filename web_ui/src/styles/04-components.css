@@ -1,0 +1,35 @@
+/* @module 04-components.css */
+/* 通用组件（卡片 / 栅格 / 表单控件 / 按钮） */
+
+/* 通用卡片、表单与按钮 */
+.card {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius);
+  padding: 16px;
+  display: flex; flex-direction: column; gap: 12px;
+}
+.card-title { font-size: 15px; font-weight: 600; display: flex; justify-content: space-between; align-items: center; }
+.grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; }
+.grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; }
+.row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+
+label { display: flex; flex-direction: column; gap: 4px; font-size: 12.5px; color: var(--text-secondary); flex: 1; min-width: 160px; }
+input, select, textarea {
+  background: var(--bg-tertiary); color: var(--text-primary);
+  border: 1px solid var(--border-color); border-radius: 7px;
+  padding: 7px 10px; font-family: inherit; font-size: 13px;
+}
+textarea { min-height: 82px; resize: vertical; }
+input:focus, select:focus, textarea:focus { outline: 1px solid var(--accent); border-color: var(--accent); }
+
+button {
+  padding: 7px 14px; border-radius: 7px; border: 1px solid var(--border-color);
+  background: var(--bg-tertiary); color: var(--text-primary); cursor: pointer;
+  font-size: 13px; font-family: inherit; transition: 0.15s;
+}
+button:hover { filter: brightness(1.1); }
+button.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+button.primary:hover { background: var(--accent-hover); }
+button.danger { background: rgba(248, 113, 113, 0.16); border-color: rgba(248, 113, 113, 0.45); color: #fca5a5; }
+button.sm { padding: 4px 10px; font-size: 12px; }

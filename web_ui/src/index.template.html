@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GeminiGirl</title>
+  <style>
+{{STYLES}}
+  </style>
+  <script>
+{{HEAD_SCRIPT}}
+  </script>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <span>GeminiGirl</span>
+      <span class="brand-badge" id="bridge-mode">初始化中...</span>
+    </div>
+    <div class="status-pills">
+      <span class="pill" id="pill-model">模型：-</span>j
+      <span class="pill" id="pill-persona">人设：-</span>
+      <span class="pill" id="pill-memory">记忆：-</span>
+      <span class="pill" id="pill-proactive">主动：-</span>
+      <span class="pill" id="pill-bind">绑定口令：-</span>
+    </div>
+    <div class="header-tools">
+      <button class="theme-toggle" id="theme-toggle" type="button" aria-label="切换面板主题" title="点击切换主题">外观：跟随系统</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <nav id="nav-tabs">
+      <button class="nav-btn active" data-tab="tab-chat"> 总览与试聊</button>
+      <button class="nav-btn" data-tab="tab-model"> 模型与第三方 API</button>
+      <button class="nav-btn" data-tab="tab-memory"> 记忆管理中心</button>
+      <button class="nav-btn" data-tab="tab-persona"> 人设与 Skill 工坊</button>
+      <button class="nav-btn" data-tab="tab-proactive"> 主动聊天控制</button>
+      <button class="nav-btn" data-tab="tab-channels"> 聊天机器人连接</button>
+      <button class="nav-btn" data-tab="tab-bilibili"> B 站空间 & 刷片</button>
+      <button class="nav-btn" data-tab="tab-logs">运行日志</button>
+    </nav>
+
+    <main>
+      <!-- 1. 总览与试聊 -->
+      <section class="tab-pane active" id="tab-chat">
+        <div class="card">
+          <div class="card-title">
+            <span>即时拟人试聊（支持图片识别与 /draw 生图）</span>
+            <div class="row">
+              <button class="sm" id="btn-quick-mute" onclick="toggleQuickMuteNotify()" title="仅控制本插件创建的聊天，不影响其他项目"> 聊天通知：已关闭</button>
+              <button class="sm" onclick="switchTab('tab-model')"> 切换模型/API</button>
+              <button class="sm" onclick="refreshAll()"> 刷新状态</button>
+            </div>
+          </div>
+          <div id="chat-diag-banner" style="display:none;padding:8px 12px;border-radius:8px;background:rgba(251,191,36,0.12);border:1px solid rgba(251,191,36,0.35);font-size:12.5px;"></div>
+          <div class="chat-box" id="chat-box">
+            <div class="msg bot">你好，这里是 GeminiGirl。你可以直接试聊、上传图片测试识图，或输入 <code>/draw 一个苹果</code> 测试生图。也可以在「聊天机器人连接」中配置 QQ 接入。</div>
+          </div>
+          <div class="row">
+            <input type="text" id="chat-input" placeholder="输入想说的话（或 /draw 画面描述），按回车发送..." style="flex:1;" onkeydown="if(event.key==='Enter')sendSimChat()" />
+            <input type="file" id="chat-image" accept="image/*" style="max-width:175px;" />
+            <button class="sm" onclick="document.getElementById('chat-input').value='/draw ';document.getElementById('chat-input').focus();"> 画一张</button>
+            <button class="primary" onclick="sendSimChat()">发送</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. 模型与第三方 API -->
+      <section class="tab-pane" id="tab-model">
+        <!-- 分区 A：主对话与后台模型选择（二级联动全下拉） -->
+        <div class="card">
+          <div class="card-title">
+            <span>主对话模型与思考等级（下拉直选）</span>
+            <span class="tag" id="agy-diag-tag">连接检测中...</span>
+          </div>
+          <div class="grid-3">
+            <label>当前主路由供应商
+              <select id="cfg-active-route" onchange="onRouteChange('chat')">
+                <option value="antigravity">Antigravity 本地客户端</option>
+              </select>
+            </label>
+            <label>主对话模型（自动识别列表）
+              <select id="cfg-default-model"></select>
+            </label>
+            <label>思考等级（Thinking Effort）
+              <select id="cfg-thinking-level">
+                <option value="off">off（关闭思考）</option>
+                <option value="minimal">minimal（极简思考）</option>
+                <option value="low">low（轻量思考）</option>
+                <option value="medium">medium（均衡推荐）</option>
+                <option value="high">high（深度思考）</option>
+                <option value="max">max（极限推演）</option>
+              </select>
+            </label>
+          </div>
+          <div class="grid-3">
+            <label>后台任务模型（记忆提取 / 主动判断）
+              <select id="cfg-bg-model"></select>
+            </label>
+            <label>本地连接驱动
+              <select id="cfg-conn-mode">
+                <option value="auto">auto（文本优先 Sidecar，图片使用本地 CLI）</option>
+                <option value="sdk">sdk（仅官方 Python SDK）</option>
+                <option value="ls">ls（文本使用 Connect，图片使用本地 CLI）</option>
+              </select>
+            </label>
+            <div style="display:flex;align-items:flex-end;gap:8px;">
+              <button class="sm" onclick="refreshRouteModels()"> 拉取当前供应商模型</button>
+            </div>
+          </div>
+          <details style="font-size:12.5px;color:var(--text-secondary);">
+            <summary style="cursor:pointer;"> 高级：Antigravity 本地连接设置（Sidecar 免 Key 桥接说明 &amp; SDK Key）</summary>
+            <div style="margin-top:6px;line-height:1.5;">
+              安装或更新插件后，<strong>重启一次 Antigravity 桌面端</strong>，内置官方 Sidecar 会自动注入本地 Connect 凭据实现免 Key 直连；图片任务默认使用已登录的 Antigravity CLI（agy acp），不需要 SDK Key。仅在明确选择 sdk 时使用独立 SDK。
+            </div>
+            <div class="grid-3" style="margin-top:8px;">
+              <label>Gemini API Key（本地 SDK 可选）<input type="password" id="cfg-gemini-key" placeholder="AIza...（若使用 Sidecar 可留空）" /></label>
+              <label>LS Address（手动覆盖可选）<input type="text" id="cfg-ls-address" placeholder="留空自动读取 Sidecar" /></label>
+              <label>CSRF Token（手动覆盖可选）<input type="password" id="cfg-csrf-token" placeholder="留空自动读取 Sidecar" /></label>
+            </div>
+          </details>
+          <div class="row">
+            <label style="flex-direction:row;align-items:center;gap:8px;flex:none;">
+              <input type="checkbox" id="cfg-auto-fallback" checked /> 额度不足/未连接时自动降级到第三方 API
+            </label>
+            <label style="flex-direction:row;align-items:center;gap:8px;flex:none;">
+              <input type="checkbox" id="cfg-show-thoughts" /> 试聊中展示模型思考过程
+            </label>
+            <label style="flex-direction:row;align-items:center;gap:8px;flex:none;">
+              <input type="checkbox" id="cfg-mute-notify" checked /> 关闭聊天时 Antigravity 右下角通知（仅限本插件会话）
+            </label>
+            <button class="primary" onclick="saveModelConfig()"> 保存模型与路由设置</button>
+            <button onclick="testProvider('antigravity')"> 测试本地 Antigravity</button>
+          </div>
+        </div>
+
+        <!-- 分区 B：第三方对话 API 供应商（支持无限多添加 + 自动拉取模型列表） -->
+        <div class="card">
+          <div class="card-title">
+            <span id="ext-form-title">第三方 API 供应商管理（支持多添加）</span>
+            <button class="sm" onclick="resetExtForm()"> 新建供应商</button>
+          </div>
+          <div class="grid-3">
+            <label>供应商 ID（英文唯一标识）<input type="text" id="ext-id" placeholder="留空自动生成，如 deepseek" /></label>
+            <label>显示名称<input type="text" id="ext-name" placeholder="例如 DeepSeek 官方 / OpenRouter" /></label>
+            <label>接口协议格式
+              <select id="ext-protocol">
+                <option value="openai">OpenAI 格式 (/chat/completions)</option>
+                <option value="anthropic">Anthropic 格式 (/messages)</option>
+                <option value="gemini">Google Gemini REST 格式</option>
+              </select>
+            </label>
+            <label>Base URL<input type="text" id="ext-url" placeholder="https://api.deepseek.com" /></label>
+            <label>API Key<input type="password" id="ext-key" placeholder="sk-..." /></label>
+            <label>默认模型（可先点击右侧拉取）
+              <select id="ext-model-select" onchange="document.getElementById('ext-model').value=this.value">
+                <option value="">（可先拉取模型列表或下方手填）</option>
+              </select>
+            </label>
+          </div>
+          <div class="grid-2">
+            <label>当前默认模型名<input type="text" id="ext-model" placeholder="拉取后自动填入，也可补充自定义模型名" /></label>
+            <label>已识别可用模型列表（逗号分隔）<input type="text" id="ext-models-raw" placeholder="点击下方「自动识别拉取模型」自动填充" /></label>
+          </div>
+          <div class="row">
+            <label style="flex-direction:row;align-items:center;gap:8px;flex:none;">
+              <input type="checkbox" id="ext-vision" /> 支持图片识别
+            </label>
+            <button onclick="fetchExtModelsBeforeSave()"> 自动识别拉取模型列表</button>
+            <button class="primary" onclick="upsertExternalApi()"> 保存第三方 API 供应商</button>
+          </div>
+          <div id="ext-provider-list" style="display:flex;flex-direction:column;gap:8px;"></div>
+        </div>
+
+        <!-- 分区 C：独立视觉（视图）模型配置 -->
+        <div class="card">
+          <div class="card-title"><span> 独立视觉（视图）模型配置</span></div>
+          <div class="grid-3">
+            <label>识图工作模式
+              <select id="vis-mode" onchange="onVisionModeChange()">
+                <option value="follow_chat">跟随主对话模型（主模型不支持时自动降级）</option>
+                <option value="dedicated">始终使用下方独立专用视觉模型</option>
+              </select>
+            </label>
+            <label>视觉模型供应商
+              <select id="vis-provider" onchange="onRouteChange('vision')"></select>
+            </label>
+            <label>视觉模型（下拉选择）
+              <select id="vis-model"></select>
+            </label>
+          </div>
+          <div class="row">
+            <button class="primary" onclick="saveModelConfig()"> 保存独立视觉模型设置</button>
+            <span style="font-size:12px;color:var(--text-secondary);">提示：可在上方「第三方 API」添加如 Qwen-VL / GPT-4o / Gemini Vision 后在此处直接下拉指定。</span>
+          </div>
+        </div>
+
+        <!-- 分区 D：独立生图模型（Image Gen）管理 -->
+        <div class="card">
+          <div class="card-title">
+            <span> 独立生图模型管理（支持 /draw 与画图测试）</span>
+            <button class="sm" onclick="resetImgForm()"> 新建生图供应商</button>
+          </div>
+          <div class="grid-3">
+            <label>独立生图模型
+              <select id="imggen-enabled">
+                <option value="false">关闭（使用当前主模型生图）</option>
+                <option value="true">开启（改用下方独立模型）</option>
+              </select>
+            </label>
+            <label>默认出图尺寸
+              <select id="imggen-size">
+                <option value="1024x1024">1024x1024（方图）</option>
+                <option value="768x1024">768x1024（竖图）</option>
+                <option value="1024x768">1024x768（横图）</option>
+              </select>
+            </label>
+            <label>全局画风前缀（可选）<input type="text" id="imggen-prefix" placeholder="例如 anime style, soft lighting" /></label>
+          </div>
+          <hr style="border:none;border-top:1px solid var(--border-color);" />
+          <div class="grid-3">
+            <label>生图供应商 ID<input type="text" id="imgp-id" placeholder="留空自动生成，如 siliconflow-img" /></label>
+            <label>显示名称<input type="text" id="imgp-name" placeholder="SiliconFlow Flux / Gemini生图 / 本地SD" /></label>
+            <label>生图协议格式
+              <select id="imgp-protocol">
+                <option value="openai_images">OpenAI Images 格式 (/v1/images/generations)</option>
+                <option value="gemini_image">Google Gemini 原生生图格式</option>
+                <option value="sd_webui">本地 SD WebUI / Forge (/sdapi/v1/txt2img)</option>
+              </select>
+            </label>
+            <label>Base URL<input type="text" id="imgp-url" placeholder="https://api.siliconflow.cn 或 http://127.0.0.1:7860" /></label>
+            <label>API Key（本地 SD 可留空）<input type="password" id="imgp-key" placeholder="sk-..." /></label>
+            <label>生图模型名<input type="text" id="imgp-model" placeholder="black-forest-labs/FLUX.1-schnell 或 dall-e-3" /></label>
+          </div>
+          <div class="row">
+            <button class="primary" onclick="upsertImageApi()"> 保存生图供应商与设置</button>
+          </div>
+          <div id="img-provider-list" style="display:flex;flex-direction:column;gap:8px;"></div>
+          <div id="img-test-preview" style="display:none;margin-top:8px;"></div>
+        </div>
+      </section>
+
+      <!-- 3. 记忆管理中心 -->
+      <section class="tab-pane" id="tab-memory">
+        <div class="card">
+          <div class="card-title">
+            <span>记忆整理（重要/强调内容进入长期记忆，普通短期记忆会在 14 天后遗忘）</span>
+            <button class="sm" onclick="extractMemoryNow()"> 同步并提取最近记忆</button>
+          </div>
+          <div class="row" style="flex-wrap:wrap;gap:8px;">
+            <select id="mem-add-scope" style="width:155px;">
+              <option value="manual_durable"> 长期记忆</option>
+              <option value="proactive"> 主动聊天记忆 (短期)</option>
+              <option value="manual_short"> 普通短期记忆</option>
+            </select>
+            <select id="mem-add-type" style="width:135px;">
+              <option value="fact">长期事实 (fact)</option>
+              <option value="pinned">置顶核心 (pinned)</option>
+              <option value="episode">共同经历 (episode)</option>
+              <option value="anniversary">重要纪念日</option>
+            </select>
+            <select id="mem-add-domain" style="width:120px;">
+              <option value="preference">喜好偏好</option>
+              <option value="identity">身份信息</option>
+              <option value="habit">生活习惯</option>
+              <option value="relationship">关系约定</option>
+              <option value="work_study">工作学习</option>
+              <option value="health">健康提醒</option>
+              <option value="other">其他</option>
+            </select>
+            <input type="text" id="mem-add-content" placeholder="例如：主人对芒果过敏 / 刷到超可爱猫咪视频" style="flex:1;min-width:200px;" />
+            <button class="primary" onclick="addMemory()">添加记忆</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <span>记忆库浏览与检索</span>
+            <div class="row">
+              <input type="text" id="mem-search-kw" placeholder="搜索记忆关键词..." style="width:200px;" />
+              <button onclick="loadMemories()"> 搜索</button>
+            </div>
+          </div>
+          <div class="row" id="mem-subnav" style="flex-wrap:wrap;gap:6px;padding-bottom:6px;border-bottom:1px solid var(--border-color);">
+            <button class="sm primary" data-mem-tab="durable" onclick="switchMemoryTab('durable')"> 核心与长期 (<span id="mem-cnt-durable">0</span>)</button>
+            <button class="sm" data-mem-tab="short" onclick="switchMemoryTab('short')"> 短期记忆 (<span id="mem-cnt-short">0</span>)</button>
+            <button class="sm" data-mem-tab="proactive" onclick="switchMemoryTab('proactive')"> 主动聊天记忆 (<span id="mem-cnt-proactive">0</span>)</button>
+            <button class="sm" data-mem-tab="all" onclick="switchMemoryTab('all')"> 全部（不含 B 站缓存）(<span id="mem-cnt-all">0</span>)</button>
+            <button class="sm" data-mem-tab="forgotten" onclick="switchMemoryTab('forgotten')"> 长期记忆遗忘档案</button>
+            <button class="sm danger" id="mem-btn-clear-source" style="display:none;margin-left:auto;" onclick="clearCurrentMemorySource()"> 清空当前分类</button>
+          </div>
+          <div id="memory-list" style="display:flex;flex-direction:column;gap:8px;"></div>
+        </div>
+      </section>
+
+      <!-- 4. 人设与 Skill 工坊 -->
+      <section class="tab-pane" id="tab-persona">
+        <div class="card">
+          <div class="card-title">
+            <span>角色基础身份与主人关系档案</span>
+            <button class="primary sm" onclick="saveRelationship()"> 保存关系档案</button>
+          </div>
+          <div style="font-size:12.5px;color:var(--text-secondary);padding:8px 12px;border-radius:8px;background:rgba(139,124,246,0.1);border:1px solid rgba(139,124,246,0.28);">
+             原本的默认人设、说话风格、生活背景与口吻示例已合并至下方默认技能 <strong>default-persona (SKILL.md)</strong>，点击对应卡片的「 编辑」即可直接修改全部人设内容。
+          </div>
+          <div class="grid-3">
+            <label>角色自称<input type="text" id="rel-bot-name" placeholder="例如：星璃" /></label>
+            <label>对主人的称呼<input type="text" id="rel-master-nick" placeholder="例如：主人" /></label>
+            <label>关系定位<input type="text" id="rel-type" placeholder="例如：贴心陪伴伙伴" /></label>
+          </div>
+          <div class="grid-2">
+            <label>主人生日（可选）<input type="text" id="rel-birthday" placeholder="例如：08-15" /></label>
+            <label>相处备忘（可选）<input type="text" id="rel-notes" placeholder="例如：写代码熬夜时记得温柔提醒早点休息" /></label>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <span> 一键生成人设 / 技能 Skill（用户输入提示词）</span>
+          </div>
+          <label>描述你想要的人设或技能提示词
+            <textarea id="sk-gen-prompt" style="min-height:74px;" placeholder="例如：帮我生成一个温柔又带点小傲娇的青梅竹马默认人设；或者创建一个睡前哄睡故事技能，当主人说睡不着或讲故事时触发..."></textarea>
+          </label>
+          <div class="row" style="justify-content:space-between;">
+            <label style="flex-direction:row;align-items:center;gap:8px;flex:none;">
+              <input type="checkbox" id="sk-gen-always" /> 作为常驻人设 / 核心规则生效 (always_on)
+            </label>
+            <div class="row">
+              <button class="sm" onclick="generateSkillInPanel(false)"> 面板内 AI 生成草稿</button>
+              <button class="primary sm" onclick="generateSkillForeground()"> 一键让 Antigravity 前台生成</button>
+            </div>
+          </div>
+          <div id="sk-gen-status" style="display:none;font-size:12.5px;padding:8px 12px;border-radius:8px;background:rgba(52,211,153,0.1);border:1px solid rgba(52,211,153,0.35);align-items:center;justify-content:space-between;gap:10px;">
+            <span id="sk-gen-status-text"></span>
+            <button class="sm" onclick="loadSkills()"> 刷新 Skill 列表</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <span> 添加本地 Skills（选择本地文件 / 文件夹 / 路径导入或挂载目录）</span>
+          </div>
+          <div class="row" style="flex-wrap:wrap;gap:8px;">
+            <input type="file" id="sk-file-picker" accept=".md,.markdown,text/markdown" multiple style="display:none;" onchange="onLocalSkillFilesChosen(this)" />
+            <input type="file" id="sk-dir-picker" webkitdirectory directory multiple style="display:none;" onchange="onLocalSkillDirChosen(this)" />
+            <button class="sm primary" onclick="document.getElementById('sk-file-picker').click()"> 选择本地 SKILL.md / .md 文件导入</button>
+            <button class="sm" onclick="document.getElementById('sk-dir-picker').click()"> 选择本地 Skill 文件夹批量导入</button>
+          </div>
+          <div class="row" style="flex-wrap:wrap;gap:8px;">
+            <input type="text" id="sk-local-path" placeholder="或粘贴本地文件路径 / 目录路径，例如 D:\MySkills 或 C:\Users\...\my-skill\SKILL.md" style="flex:1;min-width:240px;" />
+            <button class="sm" onclick="importLocalSkillPath()"> 从路径导入副本</button>
+            <button class="sm" onclick="addLocalSkillDir()"> 挂载本地目录（实时同步）</button>
+          </div>
+          <div id="local-skill-dirs-list" style="display:flex;flex-direction:column;gap:6px;"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <span>Skill 技能管理（支持直接编辑 / 启停 / 恢复默认）</span>
+            <button class="sm" onclick="loadSkills()"> 刷新</button>
+          </div>
+          <div id="skill-list" class="grid-2"></div>
+          <hr style="border:none;border-top:1px solid var(--border-color);margin:4px 0;" />
+          <div class="card-title">
+            <span id="sk-editor-title">添加 / 直接编辑 Skill (SKILL.md)</span>
+            <button class="sm" onclick="resetSkillEditor()"> 新建空白 Skill</button>
+          </div>
+          <div class="grid-3">
+            <label>Skill 英文标识<input type="text" id="sk-name" placeholder="例如 default-persona 或 sleep-story" /></label>
+            <label>一句话描述<input type="text" id="sk-desc" placeholder="简述人设或技能用途" /></label>
+            <label>触发关键词（逗号分隔，常驻可留空）<input type="text" id="sk-triggers" placeholder="睡前故事,哄睡,讲故事" /></label>
+          </div>
+          <label style="flex-direction:row;align-items:center;gap:8px;flex:none;">
+            <input type="checkbox" id="sk-always-on" /> 常驻注入系统提示词 (always_on，适合核心人设与生活背景)
+          </label>
+          <label>SKILL.md 正文内容<textarea id="sk-body" style="min-height:210px;" placeholder="写出完整角色人设、背景设定、说话风格或情境行为规范..."></textarea></label>
+          <div class="row">
+            <button class="primary" onclick="upsertSkill()"> 保存 Skill (SKILL.md)</button>
+            <button class="sm" onclick="editSkill('default-persona')"> 快速编辑默认人设 (default-persona)</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. 主动聊天控制 -->
+      <section class="tab-pane" id="tab-proactive">
+        <div class="card">
+          <div class="card-title">
+            <span>主动聊天频率与免打扰设置</span>
+            <button class="primary sm" onclick="testProactiveNow()"> 立即测试一次主动发消息</button>
+          </div>
+          <div class="grid-3">
+            <label>总开关
+              <select id="pro-enabled">
+                <option value="true">开启主动聊天</option>
+                <option value="false">关闭主动聊天</option>
+              </select>
+            </label>
+            <label>频率档位预设
+              <select id="pro-preset">
+                <option value="off">off（已关闭）</option>
+                <option value="low">low（安静陪伴 · 每天最多2次）</option>
+                <option value="balanced">balanced（自然日常 · 推荐）</option>
+                <option value="high">high（粘人热聊 · 每天最多10次）</option>
+                <option value="custom">custom（使用下方自定义参数）</option>
+              </select>
+            </label>
+            <label>每日主动上限（条）<input type="number" id="pro-max-daily" min="0" max="50" /></label>
+            <label>最小主动间隔（分钟）<input type="number" id="pro-interval" min="5" max="1440" /></label>
+            <label>要求主人空闲（分钟）<input type="number" id="pro-idle" min="1" max="1440" /></label>
+            <label>连续未回退避阈值（次）<input type="number" id="pro-streak" min="1" max="10" /></label>
+          </div>
+          <div class="grid-3">
+            <label>夜间免打扰开始<input type="text" id="pro-qstart" value="23:30" /></label>
+            <label>夜间免打扰结束<input type="text" id="pro-qend" value="08:00" /></label>
+            <label style="flex-direction:row;align-items:center;gap:8px;margin-top:18px;">
+              <input type="checkbox" id="pro-quiet" checked /> 启用夜间免打扰时段
+            </label>
+          </div>
+          <div class="row">
+            <button class="primary" onclick="saveProactiveConfig()"> 保存主动聊天设置</button>
+            <button onclick="pauseProactive(120)"> 临时暂停 2 小时</button>
+          </div>
+          <div id="proactive-logs" style="display:flex;flex-direction:column;gap:6px;"></div>
+        </div>
+      </section>
+
+      <!-- 6. 聊天机器人连接 -->
+      <section class="tab-pane" id="tab-channels">
+        <div class="card">
+          <div class="card-title"><span>默认主动消息投递目标 & 主人绑定</span></div>
+          <div class="grid-3">
+            <label>默认主动通道
+              <select id="m-pro-ch">
+                <option value="">（未指定）</option>
+                <option value="qq_official">QQ 官方机器人</option>
+                <option value="qq">QQ 个人号</option>
+              </select>
+            </label>
+            <label>目标私聊 Chat/User ID<input type="text" id="m-pro-chat" placeholder="如 QQ号 / 官方 OpenID" /></label>
+            <div style="display:flex;align-items:flex-end;">
+              <button class="primary" onclick="saveMasterTarget()">保存投递目标</button>
+            </div>
+          </div>
+        </div>
+        <div class="grid-2" id="channels-grid"></div>
+      </section>
+
+      <!-- 7. B 站空间：账号登录、自主刷 B 站与直播间陪伴 -->
+      <section class="tab-pane" id="tab-bilibili">
+        <div class="card">
+          <div class="card-title">
+            <span> B 站账号登录（用于自主刷视频、点赞评论与私信互动）</span>
+            <span class="tag" id="bili-acc-badge">未登录</span>
+          </div>
+          <div id="bili-acc-info" style="font-size:13px;color:var(--text-secondary);">尚未登录 B 站账号（未登录时仅可浏览全站热门，无法点赞/评论/发 B 站私信）。</div>
+          <div class="row" style="flex-wrap:wrap;gap:8px;">
+            <button class="primary" onclick="startBiliQrLogin()"> 扫码登录 B 站</button>
+            <button onclick="biliLogout()"> 退出 B 站账号</button>
+          </div>
+          <div id="bili-qr-box" style="display:none;padding:12px;border:1px dashed var(--border);border-radius:10px;background:rgba(255,255,255,0.03);text-align:center;">
+            <img id="bili-qr-img" src="" alt="B站登录二维码" style="width:180px;height:180px;background:#fff;padding:6px;border-radius:8px;display:none;margin:0 auto 8px;" />
+            <div id="bili-qr-msg" style="font-size:12px;color:var(--text-secondary);"></div>
+          </div>
+          <details style="margin-top:4px;">
+            <summary style="cursor:pointer;font-size:12px;color:var(--text-secondary);">或手动粘贴 Cookie 登录（SESSDATA / bili_jct）</summary>
+            <div class="row" style="margin-top:8px;">
+              <input type="password" id="bili-cookie-input" placeholder="粘贴 SESSDATA=...; bili_jct=...（仅保存在本机，自动脱敏）" />
+              <button class="sm primary" onclick="loginBiliWithCookie()">验证并保存 Cookie</button>
+            </div>
+          </details>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <span> 自主刷 B 站与主人互动模块</span>
+            <span class="tag" id="bili-browse-badge">已关闭</span>
+          </div>
+          <div class="grid-2">
+            <label>模块总开关（可随时自行开启/关闭）
+              <select id="bili-browse-enabled">
+                <option value="false">关闭自主刷 B 站</option>
+                <option value="true">开启自主刷 B 站</option>
+              </select>
+            </label>
+            <label>刷 B 站间隔（分钟）
+              <input type="number" id="bili-browse-interval" min="10" max="1440" value="90" />
+            </label>
+            <label>每日最多刷几轮
+              <input type="number" id="bili-browse-rounds" min="1" max="24" value="4" />
+            </label>
+            <label>每日自动评论上限
+              <input type="number" id="bili-browse-max-comments" min="0" max="10" value="2" />
+            </label>
+            <label>爱看的关键词（逗号分隔）
+              <input type="text" id="bili-like-kws" placeholder="例如：猫咪, Live2D, 明日方舟" />
+            </label>
+            <label>屏蔽词（逗号分隔）
+              <input type="text" id="bili-block-kws" placeholder="不想刷到的词" />
+            </label>
+            <label>主人的 B 站 UID（用于 B 站私信互动）
+              <input type="text" id="bili-master-uid" placeholder="可选，如：12345678" />
+            </label>
+            <label>主人的 B 站昵称
+              <input type="text" id="bili-master-name" placeholder="可选" />
+            </label>
+          </div>
+          <div class="row" style="flex-wrap:wrap;gap:14px;">
+            <label style="flex-direction:row;align-items:center;gap:6px;flex:none;">
+              <input type="checkbox" id="bili-auto-like" checked /> 喜欢时自动点赞
+            </label>
+            <label style="flex-direction:row;align-items:center;gap:6px;flex:none;">
+              <input type="checkbox" id="bili-auto-comment" /> 允许自动评论
+            </label>
+            <label style="flex-direction:row;align-items:center;gap:6px;flex:none;">
+              <input type="checkbox" id="bili-share-master" checked /> 刷到好视频主动发消息安利主人
+            </label>
+            <label style="flex-direction:row;align-items:center;gap:6px;flex:none;">
+              <input type="checkbox" id="bili-share-dm" /> 同时通过 B 站私信发给主人
+            </label>
+            <label style="flex-direction:row;align-items:center;gap:6px;flex:none;">
+              <input type="checkbox" id="bili-save-mem" checked /> 写入短期记忆
+            </label>
+          </div>
+          <div class="row">
+            <button class="primary" onclick="saveBiliBrowseConfig()"> 保存刷 B 站设置</button>
+            <button onclick="runBiliBrowseNow()"> 立即刷一次 B 站并互动</button>
+          </div>
+          <div id="bili-browse-logs" style="display:flex;flex-direction:column;gap:6px;"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><span>B 站直播间监听与陪看设置</span></div>
+          <div class="grid-2">
+            <label>监听开关
+              <select id="bili-enabled">
+                <option value="false">关闭</option>
+                <option value="true">开启直播间监听</option>
+              </select>
+            </label>
+            <label>直播间房间号（逗号分隔多个）<input type="text" id="bili-rooms" placeholder="例如：21452505" /></label>
+          </div>
+          <div class="row">
+            <label style="flex-direction:row;align-items:center;gap:8px;flex:none;">
+              <input type="checkbox" id="bili-notify" checked /> 主播开播时主动通知主人
+            </label>
+            <label style="flex-direction:row;align-items:center;gap:8px;flex:none;">
+              <input type="checkbox" id="bili-mem" checked /> 下播后将直播余韵沉淀为短期记忆
+            </label>
+            <button class="primary" onclick="saveBiliConfig()"> 保存直播监听设置</button>
+          </div>
+          <div id="bili-events" style="display:flex;flex-direction:column;gap:6px;"></div>
+        </div>
+      </section>
+      <section class="tab-pane" id="tab-logs" aria-label="运行日志">
+        <div class="log-console">
+          <div class="row log-toolbar">
+            <label>级别
+              <select id="log-level">
+                <option value="DEBUG">全部</option>
+                <option value="INFO">信息及以上</option>
+                <option value="WARNING">警告及以上</option>
+                <option value="ERROR">仅错误</option>
+              </select>
+            </label>
+            <label><input id="log-live" type="checkbox" checked /> 自动刷新</label>
+            <button type="button" class="sm" id="log-refresh" title="立即刷新" aria-label="立即刷新">↻</button>
+            <button type="button" class="sm" id="log-clear" title="仅清空当前输出，不删除后台日志" disabled>Clear</button>
+            <button type="button" class="sm" id="log-copy" disabled>复制日志</button>
+            <button type="button" class="sm" id="log-export" disabled>保存日志</button>
+            <span class="log-status" id="log-status" role="status">未加载</span>
+          </div>
+          <div id="log-output" class="log-output" tabindex="0" aria-label="日志内容"></div>
+          <p id="log-export-path" class="log-export-path" role="status" hidden></p>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+{{SCRIPTS}}
+  </script>
+</body>
+</html>

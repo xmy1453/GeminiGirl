@@ -1,0 +1,6 @@
+# GeminiGirl 核心运行时依赖清单（零重型框架，兼容离线与标准 Python 环境）
+aiohttp>=3.9.0       # 异步 HTTP 客户端/服务端与全平台 WebSocket 通信核心
+pillow>=10.0.0       # 多模态入站图片安全缩放、格式转换与压缩预处理
+edge-tts>=6.1.0      # 轻量级可选语音合成（TTS）引擎
+cryptography>=41.0.0  # QQ Webhook 验签与企业微信回调解密
+# google-antigravity  # 可选：若本机已安装官方 Antigravity Python SDK，插件会自动启用直连驱动

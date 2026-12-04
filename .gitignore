@@ -1,0 +1,58 @@
+# ==========================================
+# GeminiGirl .gitignore
+# ==========================================
+
+# 1. 敏感凭据、本地配置与运行数据（含 API Key / Bot Token / B站 Cookie / 聊天记录）
+data/
+config.json
+*.local.json
+sidecar_state.json
+credentials.json
+*cookie*
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+*.secret
+
+# 2. 本地 SQLite 数据库与备份
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+backups/
+
+# 3. 语音缓存与用户自定义运行文件
+tts_cache/
+custom_skills/
+
+# 4. 打包发布产物与输出视频素材
+release/
+outputs/
+*.zip
+
+# 5. Python 缓存、测试与虚拟环境
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+.venv/
+venv/
+env/
+build/
+dist/
+*.egg-info/
+
+# 6. 编辑器与系统临时文件
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.log
+*.tmp

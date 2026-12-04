@@ -1,0 +1,16 @@
+/* @module 09-logs.css */
+/* 运行日志控制台样式 */
+.log-console { background: #080909; color: #e2e8e3; border: 1px solid #323a35; border-radius: 8px; overflow: hidden; color-scheme: dark; }
+.log-toolbar { padding: 10px 12px; background: #151917; border-bottom: 1px solid #323a35; }
+.log-toolbar button, .log-toolbar select { color: #e2e8e3; background: #212824; border-color: #47544d; }
+.log-toolbar button:disabled { opacity: .48; cursor: default; }
+.log-toolbar label { flex: 0 0 auto; display: flex; flex-direction: row; align-items: center; gap: 7px; color: inherit; }
+.log-status { color: #a7b5ac; font-size: 12px; margin-inline-start: auto; }
+.log-output { height: clamp(240px, 60vh, 680px); overflow: auto; padding: 10px 13px; font: 12px/1.6 Consolas, monospace; }
+.log-line, .log-export-path { white-space: pre-wrap; overflow-wrap: anywhere; }
+.log-line { margin: 0; padding: 2px 0; }
+.log-line.DEBUG { color: #a8b7b0; }
+.log-line.INFO { color: #baebcc; }
+.log-line.WARNING { color: #f2cf80; }
+.log-line.ERROR, .log-line.CRITICAL, .log-status.error { color: #ff9a9d; }
+.log-export-path { margin: 0; padding: 8px 12px; font-size: 12px; border-top: 1px solid #323a35; }

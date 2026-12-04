@@ -1,0 +1,16 @@
+/* @module 06-lists.css */
+/* 列表项、标签与全局 Toast 提示 */
+
+/* 列表项 */
+.list-item {
+  padding: 10px 12px; border-radius: 8px; background: var(--bg-tertiary);
+  border: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: flex-start; gap: 10px;
+}
+.tag { display: inline-block; padding: 1px 7px; border-radius: 4px; font-size: 11px; background: rgba(255,255,255,0.08); margin-right: 4px; }
+.tag.pin { background: rgba(251, 191, 36, 0.2); color: #fde68a; }
+.tag.ok { background: rgba(52, 211, 153, 0.2); color: #6ee7b7; }
+.toast {
+  position: fixed; right: 18px; bottom: 18px; padding: 10px 16px; border-radius: 8px;
+  background: #1f2937; color: #f9fafb; border: 1px solid var(--accent);
+  box-shadow: 0 8px 24px rgba(0,0,0,0.4); display: none; z-index: 999;
+}

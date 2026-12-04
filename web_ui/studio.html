@@ -1,0 +1,2658 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GeminiGirl</title>
+  <style>
+    /* 主题色板与共享样式令牌（深色 / 浅色 / 跟随系统） */
+    /* =====================================================================
+       主题色板与共享样式令牌
+       ===================================================================== */
+    :root {
+      color-scheme: dark;
+      --bg-primary: #10131b;
+      --bg-secondary: #171b26;
+      --bg-tertiary: #202635;
+      --text-primary: #f1f4fa;
+      --text-secondary: #a7b0c2;
+      --border-color: #2b3445;
+      --accent: #8b7cf6;
+      --accent-hover: #a295ff;
+      --success: #34d399;
+      --warning: #fbbf24;
+      --danger: #f87171;
+      --font-main: var(--font-sans, "Microsoft YaHei", "PingFang SC", system-ui, sans-serif);
+      --radius: 12px;
+      --surface-shadow: 0 10px 30px rgba(0, 0, 0, .16);
+    }
+    :root[data-theme="light"] {
+      color-scheme: light;
+      --bg-primary: #f4f6fb;
+      --bg-secondary: #ffffff;
+      --bg-tertiary: #f0f2f8;
+      --text-primary: #202536;
+      --text-secondary: #667085;
+      --border-color: #dce1eb;
+      --accent: #6553d9;
+      --accent-hover: #5746ca;
+      --success: #16815e;
+      --warning: #946200;
+      --danger: #c43d4d;
+      --surface-shadow: 0 8px 24px rgba(35, 45, 70, .06);
+    }
+    @media (prefers-color-scheme: light) {
+      :root[data-theme="system"] {
+        color-scheme: light;
+        --bg-primary: #f4f6fb;
+        --bg-secondary: #ffffff;
+        --bg-tertiary: #f0f2f8;
+        --text-primary: #202536;
+        --text-secondary: #667085;
+        --border-color: #dce1eb;
+        --accent: #6553d9;
+        --accent-hover: #5746ca;
+        --success: #16815e;
+        --warning: #946200;
+        --danger: #c43d4d;
+        --surface-shadow: 0 8px 24px rgba(35, 45, 70, .06);
+      }
+    }
+    /* 全局重置与基础排版（body / header / 品牌区 / 状态标签） */
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      font-family: var(--font-main);
+      font-size: 14px;
+      line-height: 1.55;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* 顶部状态栏 */
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 18px;
+      background: var(--bg-secondary);
+      border-bottom: 1px solid var(--border-color);
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 16px; }
+    .brand-badge {
+      padding: 2px 8px; border-radius: 999px; font-size: 11px;
+      background: rgba(139, 124, 246, 0.18); color: #c4b5fd; border: 1px solid rgba(139, 124, 246, 0.4);
+    }
+    .status-pills { display: flex; gap: 8px; flex-wrap: wrap; font-size: 12px; color: var(--text-secondary); }
+    .pill {
+      padding: 3px 10px; border-radius: 999px; background: var(--bg-tertiary);
+      border: 1px solid var(--border-color);
+    }
+
+    /* 主体布局（导航栏 / 内容区 / 选项卡容器） */
+    /* 主体导航与内容区 */
+    .layout { display: flex; flex: 1; min-height: 0; }
+    nav {
+      width: 196px; flex-shrink: 0;
+      background: var(--bg-secondary);
+      border-right: 1px solid var(--border-color);
+      padding: 12px 8px;
+      display: flex; flex-direction: column; gap: 4px;
+    }
+    .nav-btn {
+      text-align: left; padding: 9px 12px; border: none; border-radius: 8px;
+      background: transparent; color: var(--text-secondary); cursor: pointer;
+      font-size: 13.5px; transition: all 0.15s;
+    }
+    .nav-btn:hover { background: var(--bg-tertiary); color: var(--text-primary); }
+    .nav-btn.active { background: rgba(139, 124, 246, 0.2); color: #dcd6ff; font-weight: 600; }
+
+    main { flex: 1; padding: 18px 22px; overflow-y: auto; max-width: 1120px; }
+    .tab-pane { display: none; flex-direction: column; gap: 16px; }
+    .tab-pane.active { display: flex; }
+    /* 通用组件（卡片 / 栅格 / 表单控件 / 按钮） */
+
+    /* 通用卡片、表单与按钮 */
+    .card {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius);
+      padding: 16px;
+      display: flex; flex-direction: column; gap: 12px;
+    }
+    .card-title { font-size: 15px; font-weight: 600; display: flex; justify-content: space-between; align-items: center; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; }
+    .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+
+    label { display: flex; flex-direction: column; gap: 4px; font-size: 12.5px; color: var(--text-secondary); flex: 1; min-width: 160px; }
+    input, select, textarea {
+      background: var(--bg-tertiary); color: var(--text-primary);
+      border: 1px solid var(--border-color); border-radius: 7px;
+      padding: 7px 10px; font-family: inherit; font-size: 13px;
+    }
+    textarea { min-height: 82px; resize: vertical; }
+    input:focus, select:focus, textarea:focus { outline: 1px solid var(--accent); border-color: var(--accent); }
+
+    button {
+      padding: 7px 14px; border-radius: 7px; border: 1px solid var(--border-color);
+      background: var(--bg-tertiary); color: var(--text-primary); cursor: pointer;
+      font-size: 13px; font-family: inherit; transition: 0.15s;
+    }
+    button:hover { filter: brightness(1.1); }
+    button.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+    button.primary:hover { background: var(--accent-hover); }
+    button.danger { background: rgba(248, 113, 113, 0.16); border-color: rgba(248, 113, 113, 0.45); color: #fca5a5; }
+    button.sm { padding: 4px 10px; font-size: 12px; }
+    /* 聊天试聊窗口（消息气泡 / 思考过程折叠块） */
+
+    /* 聊天试聊窗口 */
+    .chat-box {
+      height: 310px; overflow-y: auto; padding: 12px;
+      background: var(--bg-primary); border: 1px solid var(--border-color);
+      border-radius: 8px; display: flex; flex-direction: column; gap: 10px;
+    }
+    .msg { max-width: 82%; padding: 8px 12px; border-radius: 10px; white-space: pre-wrap; word-break: break-word; }
+    .msg.user { align-self: flex-end; background: rgba(139, 124, 246, 0.25); border: 1px solid rgba(139, 124, 246, 0.4); }
+    .msg.bot { align-self: flex-start; background: var(--bg-tertiary); border: 1px solid var(--border-color); }
+    .msg-meta { font-size: 11px; color: var(--text-secondary); margin-top: 4px; }
+    details.thought-box { font-size: 12px; color: var(--text-secondary); margin-bottom: 6px; padding: 4px 8px; background: rgba(0,0,0,0.2); border-radius: 6px; }
+    /* 列表项、标签与全局 Toast 提示 */
+
+    /* 列表项 */
+    .list-item {
+      padding: 10px 12px; border-radius: 8px; background: var(--bg-tertiary);
+      border: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: flex-start; gap: 10px;
+    }
+    .tag { display: inline-block; padding: 1px 7px; border-radius: 4px; font-size: 11px; background: rgba(255,255,255,0.08); margin-right: 4px; }
+    .tag.pin { background: rgba(251, 191, 36, 0.2); color: #fde68a; }
+    .tag.ok { background: rgba(52, 211, 153, 0.2); color: #6ee7b7; }
+    .toast {
+      position: fixed; right: 18px; bottom: 18px; padding: 10px 16px; border-radius: 8px;
+      background: #1f2937; color: #f9fafb; border: 1px solid var(--accent);
+      box-shadow: 0 8px 24px rgba(0,0,0,0.4); display: none; z-index: 999;
+    }
+    /* 移动端断点（首组） */
+
+    @media (max-width: 720px) {
+      .layout { flex-direction: column; }
+      nav { width: 100%; flex-direction: row; overflow-x: auto; border-right: none; border-bottom: 1px solid var(--border-color); }
+    }
+    /* 统一组件质感与主题控件（含日志控件以外的视觉微调） */
+
+    /* 统一组件质感与主题控件 */
+    body { transition: background-color .2s ease, color .2s ease; }
+    header { position: relative; z-index: 2; box-shadow: 0 1px 0 var(--border-color); }
+    .header-tools { flex: 0 0 auto; }
+    .theme-toggle {
+      min-height: 34px; padding: 6px 11px; border-radius: 999px;
+      background: var(--bg-tertiary); color: var(--text-primary);
+      border: 1px solid var(--border-color); white-space: nowrap;
+      font-size: 12px; font-weight: 600;
+    }
+    .theme-toggle:hover { border-color: var(--accent); color: var(--accent); }
+    nav { padding: 16px 10px; }
+    .nav-btn { min-height: 38px; border-radius: 9px; }
+    .nav-btn.active { background: color-mix(in srgb, var(--accent) 14%, transparent); color: var(--accent); }
+    main { width: 100%; max-width: 1320px; margin: 0 auto; padding: 24px clamp(16px, 2.5vw, 34px); }
+    .tab-pane { gap: 18px; }
+    .card { box-shadow: var(--surface-shadow); padding: 18px; gap: 14px; }
+    .card-title { gap: 12px; line-height: 1.4; }
+    input, select, textarea { min-height: 36px; transition: border-color .15s, box-shadow .15s, background-color .2s; }
+    input:focus, select:focus, textarea:focus { outline: none; box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent); }
+    button { transition: background-color .15s, border-color .15s, color .15s, transform .15s; }
+    button:hover { border-color: color-mix(in srgb, var(--accent) 55%, var(--border-color)); }
+    button:active { transform: translateY(1px); }
+    button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .brand-badge { background: color-mix(in srgb, var(--accent) 14%, var(--bg-secondary)); color: var(--accent); border-color: color-mix(in srgb, var(--accent) 32%, var(--border-color)); }
+    .nav-btn.active { font-weight: 650; }
+    button.danger { background: color-mix(in srgb, var(--danger) 12%, var(--bg-secondary)); border-color: color-mix(in srgb, var(--danger) 35%, var(--border-color)); color: var(--danger); }
+    .tag { background: color-mix(in srgb, var(--text-secondary) 10%, var(--bg-secondary)); }
+    .tag.pin { background: color-mix(in srgb, var(--warning) 14%, var(--bg-secondary)); color: var(--warning); }
+    .tag.ok { background: color-mix(in srgb, var(--success) 13%, var(--bg-secondary)); color: var(--success); }
+    .toast { background: var(--bg-secondary); color: var(--text-primary); border-color: var(--accent); box-shadow: var(--surface-shadow); }
+    .chat-box { background: var(--bg-primary); }
+    .msg.user { background: color-mix(in srgb, var(--accent) 16%, var(--bg-secondary)); border-color: color-mix(in srgb, var(--accent) 35%, var(--border-color)); }
+    details.thought-box { background: color-mix(in srgb, var(--text-secondary) 8%, var(--bg-primary)); }
+    /* 运行日志控制台样式 */
+    .log-console { background: #080909; color: #e2e8e3; border: 1px solid #323a35; border-radius: 8px; overflow: hidden; color-scheme: dark; }
+    .log-toolbar { padding: 10px 12px; background: #151917; border-bottom: 1px solid #323a35; }
+    .log-toolbar button, .log-toolbar select { color: #e2e8e3; background: #212824; border-color: #47544d; }
+    .log-toolbar button:disabled { opacity: .48; cursor: default; }
+    .log-toolbar label { flex: 0 0 auto; display: flex; flex-direction: row; align-items: center; gap: 7px; color: inherit; }
+    .log-status { color: #a7b5ac; font-size: 12px; margin-inline-start: auto; }
+    .log-output { height: clamp(240px, 60vh, 680px); overflow: auto; padding: 10px 13px; font: 12px/1.6 Consolas, monospace; }
+    .log-line, .log-export-path { white-space: pre-wrap; overflow-wrap: anywhere; }
+    .log-line { margin: 0; padding: 2px 0; }
+    .log-line.DEBUG { color: #a8b7b0; }
+    .log-line.INFO { color: #baebcc; }
+    .log-line.WARNING { color: #f2cf80; }
+    .log-line.ERROR, .log-line.CRITICAL, .log-status.error { color: #ff9a9d; }
+    .log-export-path { margin: 0; padding: 8px 12px; font-size: 12px; border-top: 1px solid #323a35; }
+    /* 响应式断点（900px / 720px）与减少动效适配 */
+    @media (max-width: 900px) {
+      header { align-items: flex-start; }
+      .status-pills { width: 100%; order: 3; }
+      .header-tools { margin-left: 0; order: 2; }
+      main { padding-top: 18px; }
+    }
+    @media (max-width: 720px) {
+      .layout { min-height: 0; }
+      nav { padding: 8px; gap: 5px; }
+      .nav-btn { flex: 0 0 auto; padding: 8px 10px; }
+      .card { padding: 14px; }
+      .card-title { align-items: flex-start; flex-direction: column; }
+      .chat-box { height: min(46vh, 360px); }
+      .msg { max-width: 94%; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+    }
+  </style>
+  <script>
+    /* 首屏主题引导：在 body 渲染前恢复用户已保存的主题，避免闪烁 */
+    try {
+      const savedTheme = localStorage.getItem("geminigirl-theme");
+      document.documentElement.dataset.theme = ["system", "light", "dark"].includes(savedTheme) ? savedTheme : "system";
+    } catch (_) { document.documentElement.dataset.theme = "system"; }
+  </script>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <span>GeminiGirl</span>
+      <span class="brand-badge" id="bridge-mode">初始化中...</span>
+    </div>
+    <div class="status-pills">
+      <span class="pill" id="pill-model">模型：-</span>j
+      <span class="pill" id="pill-persona">人设：-</span>
+      <span class="pill" id="pill-memory">记忆：-</span>
+      <span class="pill" id="pill-proactive">主动：-</span>
+      <span class="pill" id="pill-bind">绑定口令：-</span>
+    </div>
+    <div class="header-tools">
+      <button class="theme-toggle" id="theme-toggle" type="button" aria-label="切换面板主题" title="点击切换主题">外观：跟随系统</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <nav id="nav-tabs">
+      <button class="nav-btn active" data-tab="tab-chat"> 总览与试聊</button>
+      <button class="nav-btn" data-tab="tab-model"> 模型与第三方 API</button>
+      <button class="nav-btn" data-tab="tab-memory"> 记忆管理中心</button>
+      <button class="nav-btn" data-tab="tab-persona"> 人设与 Skill 工坊</button>
+      <button class="nav-btn" data-tab="tab-proactive"> 主动聊天控制</button>
+      <button class="nav-btn" data-tab="tab-channels"> 聊天机器人连接</button>
+      <button class="nav-btn" data-tab="tab-bilibili"> B 站空间 & 刷片</button>
+      <button class="nav-btn" data-tab="tab-logs">运行日志</button>
+    </nav>
+
+    <main>
+      <!-- 1. 总览与试聊 -->
+      <section class="tab-pane active" id="tab-chat">
+        <div class="card">
+          <div class="card-title">
+            <span>即时拟人试聊（支持图片识别与 /draw 生图）</span>
+            <div class="row">
+              <button class="sm" id="btn-quick-mute" onclick="toggleQuickMuteNotify()" title="仅控制本插件创建的聊天，不影响其他项目"> 聊天通知：已关闭</button>
+              <button class="sm" onclick="switchTab('tab-model')"> 切换模型/API</button>
+              <button class="sm" onclick="refreshAll()"> 刷新状态</button>
+            </div>
+          </div>
+          <div id="chat-diag-banner" style="display:none;padding:8px 12px;border-radius:8px;background:rgba(251,191,36,0.12);border:1px solid rgba(251,191,36,0.35);font-size:12.5px;"></div>
+          <div class="chat-box" id="chat-box">
+            <div class="msg bot">你好，这里是 GeminiGirl。你可以直接试聊、上传图片测试识图，或输入 <code>/draw 一个苹果</code> 测试生图。也可以在「聊天机器人连接」中配置 QQ 接入。</div>
+          </div>
+          <div class="row">
+            <input type="text" id="chat-input" placeholder="输入想说的话（或 /draw 画面描述），按回车发送..." style="flex:1;" onkeydown="if(event.key==='Enter')sendSimChat()" />
+            <input type="file" id="chat-image" accept="image/*" style="max-width:175px;" />
+            <button class="sm" onclick="document.getElementById('chat-input').value='/draw ';document.getElementById('chat-input').focus();"> 画一张</button>
+            <button class="primary" onclick="sendSimChat()">发送</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. 模型与第三方 API -->
+      <section class="tab-pane" id="tab-model">
+        <!-- 分区 A：主对话与后台模型选择（二级联动全下拉） -->
+        <div class="card">
+          <div class="card-title">
+            <span>主对话模型与思考等级（下拉直选）</span>
+            <span class="tag" id="agy-diag-tag">连接检测中...</span>
+          </div>
+          <div class="grid-3">
+            <label>当前主路由供应商
+              <select id="cfg-active-route" onchange="onRouteChange('chat')">
+                <option value="antigravity">Antigravity 本地客户端</option>
+              </select>
+            </label>
+            <label>主对话模型（自动识别列表）
+              <select id="cfg-default-model"></select>
+            </label>
+            <label>思考等级（Thinking Effort）
+              <select id="cfg-thinking-level">
+                <option value="off">off（关闭思考）</option>
+                <option value="minimal">minimal（极简思考）</option>
+                <option value="low">low（轻量思考）</option>
+                <option value="medium">medium（均衡推荐）</option>
+                <option value="high">high（深度思考）</option>
+                <option value="max">max（极限推演）</option>
+              </select>
+            </label>
+          </div>
+          <div class="grid-3">
+            <label>后台任务模型（记忆提取 / 主动判断）
+              <select id="cfg-bg-model"></select>
+            </label>
+            <label>本地连接驱动
+              <select id="cfg-conn-mode">
+                <option value="auto">auto（文本优先 Sidecar，图片使用本地 CLI）</option>
+                <option value="sdk">sdk（仅官方 Python SDK）</option>
+                <option value="ls">ls（文本使用 Connect，图片使用本地 CLI）</option>
+              </select>
+            </label>
+            <div style="display:flex;align-items:flex-end;gap:8px;">
+              <button class="sm" onclick="refreshRouteModels()"> 拉取当前供应商模型</button>
+            </div>
+          </div>
+          <details style="font-size:12.5px;color:var(--text-secondary);">
+            <summary style="cursor:pointer;"> 高级：Antigravity 本地连接设置（Sidecar 免 Key 桥接说明 &amp; SDK Key）</summary>
+            <div style="margin-top:6px;line-height:1.5;">
+              安装或更新插件后，<strong>重启一次 Antigravity 桌面端</strong>，内置官方 Sidecar 会自动注入本地 Connect 凭据实现免 Key 直连；图片任务默认使用已登录的 Antigravity CLI（agy acp），不需要 SDK Key。仅在明确选择 sdk 时使用独立 SDK。
+            </div>
+            <div class="grid-3" style="margin-top:8px;">
+              <label>Gemini API Key（本地 SDK 可选）<input type="password" id="cfg-gemini-key" placeholder="AIza...（若使用 Sidecar 可留空）" /></label>
+              <label>LS Address（手动覆盖可选）<input type="text" id="cfg-ls-address" placeholder="留空自动读取 Sidecar" /></label>
+              <label>CSRF Token（手动覆盖可选）<input type="password" id="cfg-csrf-token" placeholder="留空自动读取 Sidecar" /></label>
+            </div>
+          </details>
+          <div class="row">
+            <label style="flex-direction:row;align-items:center;gap:8px;flex:none;">
+              <input type="checkbox" id="cfg-auto-fallback" checked /> 额度不足/未连接时自动降级到第三方 API
+            </label>
+            <label style="flex-direction:row;align-items:center;gap:8px;flex:none;">
+              <input type="checkbox" id="cfg-show-thoughts" /> 试聊中展示模型思考过程
+            </label>
+            <label style="flex-direction:row;align-items:center;gap:8px;flex:none;">
+              <input type="checkbox" id="cfg-mute-notify" checked /> 关闭聊天时 Antigravity 右下角通知（仅限本插件会话）
+            </label>
+            <button class="primary" onclick="saveModelConfig()"> 保存模型与路由设置</button>
+            <button onclick="testProvider('antigravity')"> 测试本地 Antigravity</button>
+          </div>
+        </div>
+
+        <!-- 分区 B：第三方对话 API 供应商（支持无限多添加 + 自动拉取模型列表） -->
+        <div class="card">
+          <div class="card-title">
+            <span id="ext-form-title">第三方 API 供应商管理（支持多添加）</span>
+            <button class="sm" onclick="resetExtForm()"> 新建供应商</button>
+          </div>
+          <div class="grid-3">
+            <label>供应商 ID（英文唯一标识）<input type="text" id="ext-id" placeholder="留空自动生成，如 deepseek" /></label>
+            <label>显示名称<input type="text" id="ext-name" placeholder="例如 DeepSeek 官方 / OpenRouter" /></label>
+            <label>接口协议格式
+              <select id="ext-protocol">
+                <option value="openai">OpenAI 格式 (/chat/completions)</option>
+                <option value="anthropic">Anthropic 格式 (/messages)</option>
+                <option value="gemini">Google Gemini REST 格式</option>
+              </select>
+            </label>
+            <label>Base URL<input type="text" id="ext-url" placeholder="https://api.deepseek.com" /></label>
+            <label>API Key<input type="password" id="ext-key" placeholder="sk-..." /></label>
+            <label>默认模型（可先点击右侧拉取）
+              <select id="ext-model-select" onchange="document.getElementById('ext-model').value=this.value">
+                <option value="">（可先拉取模型列表或下方手填）</option>
+              </select>
+            </label>
+          </div>
+          <div class="grid-2">
+            <label>当前默认模型名<input type="text" id="ext-model" placeholder="拉取后自动填入，也可补充自定义模型名" /></label>
+            <label>已识别可用模型列表（逗号分隔）<input type="text" id="ext-models-raw" placeholder="点击下方「自动识别拉取模型」自动填充" /></label>
+          </div>
+          <div class="row">
+            <label style="flex-direction:row;align-items:center;gap:8px;flex:none;">
+              <input type="checkbox" id="ext-vision" /> 支持图片识别
+            </label>
+            <button onclick="fetchExtModelsBeforeSave()"> 自动识别拉取模型列表</button>
+            <button class="primary" onclick="upsertExternalApi()"> 保存第三方 API 供应商</button>
+          </div>
+          <div id="ext-provider-list" style="display:flex;flex-direction:column;gap:8px;"></div>
+        </div>
+
+        <!-- 分区 C：独立视觉（视图）模型配置 -->
+        <div class="card">
+          <div class="card-title"><span> 独立视觉（视图）模型配置</span></div>
+          <div class="grid-3">
+            <label>识图工作模式
+              <select id="vis-mode" onchange="onVisionModeChange()">
+                <option value="follow_chat">跟随主对话模型（主模型不支持时自动降级）</option>
+                <option value="dedicated">始终使用下方独立专用视觉模型</option>
+              </select>
+            </label>
+            <label>视觉模型供应商
+              <select id="vis-provider" onchange="onRouteChange('vision')"></select>
+            </label>
+            <label>视觉模型（下拉选择）
+              <select id="vis-model"></select>
+            </label>
+          </div>
+          <div class="row">
+            <button class="primary" onclick="saveModelConfig()"> 保存独立视觉模型设置</button>
+            <span style="font-size:12px;color:var(--text-secondary);">提示：可在上方「第三方 API」添加如 Qwen-VL / GPT-4o / Gemini Vision 后在此处直接下拉指定。</span>
+          </div>
+        </div>
+
+        <!-- 分区 D：独立生图模型（Image Gen）管理 -->
+        <div class="card">
+          <div class="card-title">
+            <span> 独立生图模型管理（支持 /draw 与画图测试）</span>
+            <button class="sm" onclick="resetImgForm()"> 新建生图供应商</button>
+          </div>
+          <div class="grid-3">
+            <label>独立生图模型
+              <select id="imggen-enabled">
+                <option value="false">关闭（使用当前主模型生图）</option>
+                <option value="true">开启（改用下方独立模型）</option>
+              </select>
+            </label>
+            <label>默认出图尺寸
+              <select id="imggen-size">
+                <option value="1024x1024">1024x1024（方图）</option>
+                <option value="768x1024">768x1024（竖图）</option>
+                <option value="1024x768">1024x768（横图）</option>
+              </select>
+            </label>
+            <label>全局画风前缀（可选）<input type="text" id="imggen-prefix" placeholder="例如 anime style, soft lighting" /></label>
+          </div>
+          <hr style="border:none;border-top:1px solid var(--border-color);" />
+          <div class="grid-3">
+            <label>生图供应商 ID<input type="text" id="imgp-id" placeholder="留空自动生成，如 siliconflow-img" /></label>
+            <label>显示名称<input type="text" id="imgp-name" placeholder="SiliconFlow Flux / Gemini生图 / 本地SD" /></label>
+            <label>生图协议格式
+              <select id="imgp-protocol">
+                <option value="openai_images">OpenAI Images 格式 (/v1/images/generations)</option>
+                <option value="gemini_image">Google Gemini 原生生图格式</option>
+                <option value="sd_webui">本地 SD WebUI / Forge (/sdapi/v1/txt2img)</option>
+              </select>
+            </label>
+            <label>Base URL<input type="text" id="imgp-url" placeholder="https://api.siliconflow.cn 或 http://127.0.0.1:7860" /></label>
+            <label>API Key（本地 SD 可留空）<input type="password" id="imgp-key" placeholder="sk-..." /></label>
+            <label>生图模型名<input type="text" id="imgp-model" placeholder="black-forest-labs/FLUX.1-schnell 或 dall-e-3" /></label>
+          </div>
+          <div class="row">
+            <button class="primary" onclick="upsertImageApi()"> 保存生图供应商与设置</button>
+          </div>
+          <div id="img-provider-list" style="display:flex;flex-direction:column;gap:8px;"></div>
+          <div id="img-test-preview" style="display:none;margin-top:8px;"></div>
+        </div>
+      </section>
+
+      <!-- 3. 记忆管理中心 -->
+      <section class="tab-pane" id="tab-memory">
+        <div class="card">
+          <div class="card-title">
+            <span>记忆整理（重要/强调内容进入长期记忆，普通短期记忆会在 14 天后遗忘）</span>
+            <button class="sm" onclick="extractMemoryNow()"> 同步并提取最近记忆</button>
+          </div>
+          <div class="row" style="flex-wrap:wrap;gap:8px;">
+            <select id="mem-add-scope" style="width:155px;">
+              <option value="manual_durable"> 长期记忆</option>
+              <option value="proactive"> 主动聊天记忆 (短期)</option>
+              <option value="manual_short"> 普通短期记忆</option>
+            </select>
+            <select id="mem-add-type" style="width:135px;">
+              <option value="fact">长期事实 (fact)</option>
+              <option value="pinned">置顶核心 (pinned)</option>
+              <option value="episode">共同经历 (episode)</option>
+              <option value="anniversary">重要纪念日</option>
+            </select>
+            <select id="mem-add-domain" style="width:120px;">
+              <option value="preference">喜好偏好</option>
+              <option value="identity">身份信息</option>
+              <option value="habit">生活习惯</option>
+              <option value="relationship">关系约定</option>
+              <option value="work_study">工作学习</option>
+              <option value="health">健康提醒</option>
+              <option value="other">其他</option>
+            </select>
+            <input type="text" id="mem-add-content" placeholder="例如：主人对芒果过敏 / 刷到超可爱猫咪视频" style="flex:1;min-width:200px;" />
+            <button class="primary" onclick="addMemory()">添加记忆</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <span>记忆库浏览与检索</span>
+            <div class="row">
+              <input type="text" id="mem-search-kw" placeholder="搜索记忆关键词..." style="width:200px;" />
+              <button onclick="loadMemories()"> 搜索</button>
+            </div>
+          </div>
+          <div class="row" id="mem-subnav" style="flex-wrap:wrap;gap:6px;padding-bottom:6px;border-bottom:1px solid var(--border-color);">
+            <button class="sm primary" data-mem-tab="durable" onclick="switchMemoryTab('durable')"> 核心与长期 (<span id="mem-cnt-durable">0</span>)</button>
+            <button class="sm" data-mem-tab="short" onclick="switchMemoryTab('short')"> 短期记忆 (<span id="mem-cnt-short">0</span>)</button>
+            <button class="sm" data-mem-tab="proactive" onclick="switchMemoryTab('proactive')"> 主动聊天记忆 (<span id="mem-cnt-proactive">0</span>)</button>
+            <button class="sm" data-mem-tab="all" onclick="switchMemoryTab('all')"> 全部（不含 B 站缓存）(<span id="mem-cnt-all">0</span>)</button>
+            <button class="sm" data-mem-tab="forgotten" onclick="switchMemoryTab('forgotten')"> 长期记忆遗忘档案</button>
+            <button class="sm danger" id="mem-btn-clear-source" style="display:none;margin-left:auto;" onclick="clearCurrentMemorySource()"> 清空当前分类</button>
+          </div>
+          <div id="memory-list" style="display:flex;flex-direction:column;gap:8px;"></div>
+        </div>
+      </section>
+
+      <!-- 4. 人设与 Skill 工坊 -->
+      <section class="tab-pane" id="tab-persona">
+        <div class="card">
+          <div class="card-title">
+            <span>角色基础身份与主人关系档案</span>
+            <button class="primary sm" onclick="saveRelationship()"> 保存关系档案</button>
+          </div>
+          <div style="font-size:12.5px;color:var(--text-secondary);padding:8px 12px;border-radius:8px;background:rgba(139,124,246,0.1);border:1px solid rgba(139,124,246,0.28);">
+             原本的默认人设、说话风格、生活背景与口吻示例已合并至下方默认技能 <strong>default-persona (SKILL.md)</strong>，点击对应卡片的「 编辑」即可直接修改全部人设内容。
+          </div>
+          <div class="grid-3">
+            <label>角色自称<input type="text" id="rel-bot-name" placeholder="例如：星璃" /></label>
+            <label>对主人的称呼<input type="text" id="rel-master-nick" placeholder="例如：主人" /></label>
+            <label>关系定位<input type="text" id="rel-type" placeholder="例如：贴心陪伴伙伴" /></label>
+          </div>
+          <div class="grid-2">
+            <label>主人生日（可选）<input type="text" id="rel-birthday" placeholder="例如：08-15" /></label>
+            <label>相处备忘（可选）<input type="text" id="rel-notes" placeholder="例如：写代码熬夜时记得温柔提醒早点休息" /></label>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <span> 一键生成人设 / 技能 Skill（用户输入提示词）</span>
+          </div>
+          <label>描述你想要的人设或技能提示词
+            <textarea id="sk-gen-prompt" style="min-height:74px;" placeholder="例如：帮我生成一个温柔又带点小傲娇的青梅竹马默认人设；或者创建一个睡前哄睡故事技能，当主人说睡不着或讲故事时触发..."></textarea>
+          </label>
+          <div class="row" style="justify-content:space-between;">
+            <label style="flex-direction:row;align-items:center;gap:8px;flex:none;">
+              <input type="checkbox" id="sk-gen-always" /> 作为常驻人设 / 核心规则生效 (always_on)
+            </label>
+            <div class="row">
+              <button class="sm" onclick="generateSkillInPanel(false)"> 面板内 AI 生成草稿</button>
+              <button class="primary sm" onclick="generateSkillForeground()"> 一键让 Antigravity 前台生成</button>
+            </div>
+          </div>
+          <div id="sk-gen-status" style="display:none;font-size:12.5px;padding:8px 12px;border-radius:8px;background:rgba(52,211,153,0.1);border:1px solid rgba(52,211,153,0.35);align-items:center;justify-content:space-between;gap:10px;">
+            <span id="sk-gen-status-text"></span>
+            <button class="sm" onclick="loadSkills()"> 刷新 Skill 列表</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <span> 添加本地 Skills（选择本地文件 / 文件夹 / 路径导入或挂载目录）</span>
+          </div>
+          <div class="row" style="flex-wrap:wrap;gap:8px;">
+            <input type="file" id="sk-file-picker" accept=".md,.markdown,text/markdown" multiple style="display:none;" onchange="onLocalSkillFilesChosen(this)" />
+            <input type="file" id="sk-dir-picker" webkitdirectory directory multiple style="display:none;" onchange="onLocalSkillDirChosen(this)" />
+            <button class="sm primary" onclick="document.getElementById('sk-file-picker').click()"> 选择本地 SKILL.md / .md 文件导入</button>
+            <button class="sm" onclick="document.getElementById('sk-dir-picker').click()"> 选择本地 Skill 文件夹批量导入</button>
+          </div>
+          <div class="row" style="flex-wrap:wrap;gap:8px;">
+            <input type="text" id="sk-local-path" placeholder="或粘贴本地文件路径 / 目录路径，例如 D:\MySkills 或 C:\Users\...\my-skill\SKILL.md" style="flex:1;min-width:240px;" />
+            <button class="sm" onclick="importLocalSkillPath()"> 从路径导入副本</button>
+            <button class="sm" onclick="addLocalSkillDir()"> 挂载本地目录（实时同步）</button>
+          </div>
+          <div id="local-skill-dirs-list" style="display:flex;flex-direction:column;gap:6px;"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <span>Skill 技能管理（支持直接编辑 / 启停 / 恢复默认）</span>
+            <button class="sm" onclick="loadSkills()"> 刷新</button>
+          </div>
+          <div id="skill-list" class="grid-2"></div>
+          <hr style="border:none;border-top:1px solid var(--border-color);margin:4px 0;" />
+          <div class="card-title">
+            <span id="sk-editor-title">添加 / 直接编辑 Skill (SKILL.md)</span>
+            <button class="sm" onclick="resetSkillEditor()"> 新建空白 Skill</button>
+          </div>
+          <div class="grid-3">
+            <label>Skill 英文标识<input type="text" id="sk-name" placeholder="例如 default-persona 或 sleep-story" /></label>
+            <label>一句话描述<input type="text" id="sk-desc" placeholder="简述人设或技能用途" /></label>
+            <label>触发关键词（逗号分隔，常驻可留空）<input type="text" id="sk-triggers" placeholder="睡前故事,哄睡,讲故事" /></label>
+          </div>
+          <label style="flex-direction:row;align-items:center;gap:8px;flex:none;">
+            <input type="checkbox" id="sk-always-on" /> 常驻注入系统提示词 (always_on，适合核心人设与生活背景)
+          </label>
+          <label>SKILL.md 正文内容<textarea id="sk-body" style="min-height:210px;" placeholder="写出完整角色人设、背景设定、说话风格或情境行为规范..."></textarea></label>
+          <div class="row">
+            <button class="primary" onclick="upsertSkill()"> 保存 Skill (SKILL.md)</button>
+            <button class="sm" onclick="editSkill('default-persona')"> 快速编辑默认人设 (default-persona)</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. 主动聊天控制 -->
+      <section class="tab-pane" id="tab-proactive">
+        <div class="card">
+          <div class="card-title">
+            <span>主动聊天频率与免打扰设置</span>
+            <button class="primary sm" onclick="testProactiveNow()"> 立即测试一次主动发消息</button>
+          </div>
+          <div class="grid-3">
+            <label>总开关
+              <select id="pro-enabled">
+                <option value="true">开启主动聊天</option>
+                <option value="false">关闭主动聊天</option>
+              </select>
+            </label>
+            <label>频率档位预设
+              <select id="pro-preset">
+                <option value="off">off（已关闭）</option>
+                <option value="low">low（安静陪伴 · 每天最多2次）</option>
+                <option value="balanced">balanced（自然日常 · 推荐）</option>
+                <option value="high">high（粘人热聊 · 每天最多10次）</option>
+                <option value="custom">custom（使用下方自定义参数）</option>
+              </select>
+            </label>
+            <label>每日主动上限（条）<input type="number" id="pro-max-daily" min="0" max="50" /></label>
+            <label>最小主动间隔（分钟）<input type="number" id="pro-interval" min="5" max="1440" /></label>
+            <label>要求主人空闲（分钟）<input type="number" id="pro-idle" min="1" max="1440" /></label>
+            <label>连续未回退避阈值（次）<input type="number" id="pro-streak" min="1" max="10" /></label>
+          </div>
+          <div class="grid-3">
+            <label>夜间免打扰开始<input type="text" id="pro-qstart" value="23:30" /></label>
+            <label>夜间免打扰结束<input type="text" id="pro-qend" value="08:00" /></label>
+            <label style="flex-direction:row;align-items:center;gap:8px;margin-top:18px;">
+              <input type="checkbox" id="pro-quiet" checked /> 启用夜间免打扰时段
+            </label>
+          </div>
+          <div class="row">
+            <button class="primary" onclick="saveProactiveConfig()"> 保存主动聊天设置</button>
+            <button onclick="pauseProactive(120)"> 临时暂停 2 小时</button>
+          </div>
+          <div id="proactive-logs" style="display:flex;flex-direction:column;gap:6px;"></div>
+        </div>
+      </section>
+
+      <!-- 6. 聊天机器人连接 -->
+      <section class="tab-pane" id="tab-channels">
+        <div class="card">
+          <div class="card-title"><span>默认主动消息投递目标 & 主人绑定</span></div>
+          <div class="grid-3">
+            <label>默认主动通道
+              <select id="m-pro-ch">
+                <option value="">（未指定）</option>
+                <option value="qq_official">QQ 官方机器人</option>
+                <option value="qq">QQ 个人号</option>
+              </select>
+            </label>
+            <label>目标私聊 Chat/User ID<input type="text" id="m-pro-chat" placeholder="如 QQ号 / 官方 OpenID" /></label>
+            <div style="display:flex;align-items:flex-end;">
+              <button class="primary" onclick="saveMasterTarget()">保存投递目标</button>
+            </div>
+          </div>
+        </div>
+        <div class="grid-2" id="channels-grid"></div>
+      </section>
+
+      <!-- 7. B 站空间：账号登录、自主刷 B 站与直播间陪伴 -->
+      <section class="tab-pane" id="tab-bilibili">
+        <div class="card">
+          <div class="card-title">
+            <span> B 站账号登录（用于自主刷视频、点赞评论与私信互动）</span>
+            <span class="tag" id="bili-acc-badge">未登录</span>
+          </div>
+          <div id="bili-acc-info" style="font-size:13px;color:var(--text-secondary);">尚未登录 B 站账号（未登录时仅可浏览全站热门，无法点赞/评论/发 B 站私信）。</div>
+          <div class="row" style="flex-wrap:wrap;gap:8px;">
+            <button class="primary" onclick="startBiliQrLogin()"> 扫码登录 B 站</button>
+            <button onclick="biliLogout()"> 退出 B 站账号</button>
+          </div>
+          <div id="bili-qr-box" style="display:none;padding:12px;border:1px dashed var(--border);border-radius:10px;background:rgba(255,255,255,0.03);text-align:center;">
+            <img id="bili-qr-img" src="" alt="B站登录二维码" style="width:180px;height:180px;background:#fff;padding:6px;border-radius:8px;display:none;margin:0 auto 8px;" />
+            <div id="bili-qr-msg" style="font-size:12px;color:var(--text-secondary);"></div>
+          </div>
+          <details style="margin-top:4px;">
+            <summary style="cursor:pointer;font-size:12px;color:var(--text-secondary);">或手动粘贴 Cookie 登录（SESSDATA / bili_jct）</summary>
+            <div class="row" style="margin-top:8px;">
+              <input type="password" id="bili-cookie-input" placeholder="粘贴 SESSDATA=...; bili_jct=...（仅保存在本机，自动脱敏）" />
+              <button class="sm primary" onclick="loginBiliWithCookie()">验证并保存 Cookie</button>
+            </div>
+          </details>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <span> 自主刷 B 站与主人互动模块</span>
+            <span class="tag" id="bili-browse-badge">已关闭</span>
+          </div>
+          <div class="grid-2">
+            <label>模块总开关（可随时自行开启/关闭）
+              <select id="bili-browse-enabled">
+                <option value="false">关闭自主刷 B 站</option>
+                <option value="true">开启自主刷 B 站</option>
+              </select>
+            </label>
+            <label>刷 B 站间隔（分钟）
+              <input type="number" id="bili-browse-interval" min="10" max="1440" value="90" />
+            </label>
+            <label>每日最多刷几轮
+              <input type="number" id="bili-browse-rounds" min="1" max="24" value="4" />
+            </label>
+            <label>每日自动评论上限
+              <input type="number" id="bili-browse-max-comments" min="0" max="10" value="2" />
+            </label>
+            <label>爱看的关键词（逗号分隔）
+              <input type="text" id="bili-like-kws" placeholder="例如：猫咪, Live2D, 明日方舟" />
+            </label>
+            <label>屏蔽词（逗号分隔）
+              <input type="text" id="bili-block-kws" placeholder="不想刷到的词" />
+            </label>
+            <label>主人的 B 站 UID（用于 B 站私信互动）
+              <input type="text" id="bili-master-uid" placeholder="可选，如：12345678" />
+            </label>
+            <label>主人的 B 站昵称
+              <input type="text" id="bili-master-name" placeholder="可选" />
+            </label>
+          </div>
+          <div class="row" style="flex-wrap:wrap;gap:14px;">
+            <label style="flex-direction:row;align-items:center;gap:6px;flex:none;">
+              <input type="checkbox" id="bili-auto-like" checked /> 喜欢时自动点赞
+            </label>
+            <label style="flex-direction:row;align-items:center;gap:6px;flex:none;">
+              <input type="checkbox" id="bili-auto-comment" /> 允许自动评论
+            </label>
+            <label style="flex-direction:row;align-items:center;gap:6px;flex:none;">
+              <input type="checkbox" id="bili-share-master" checked /> 刷到好视频主动发消息安利主人
+            </label>
+            <label style="flex-direction:row;align-items:center;gap:6px;flex:none;">
+              <input type="checkbox" id="bili-share-dm" /> 同时通过 B 站私信发给主人
+            </label>
+            <label style="flex-direction:row;align-items:center;gap:6px;flex:none;">
+              <input type="checkbox" id="bili-save-mem" checked /> 写入短期记忆
+            </label>
+          </div>
+          <div class="row">
+            <button class="primary" onclick="saveBiliBrowseConfig()"> 保存刷 B 站设置</button>
+            <button onclick="runBiliBrowseNow()"> 立即刷一次 B 站并互动</button>
+          </div>
+          <div id="bili-browse-logs" style="display:flex;flex-direction:column;gap:6px;"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><span>B 站直播间监听与陪看设置</span></div>
+          <div class="grid-2">
+            <label>监听开关
+              <select id="bili-enabled">
+                <option value="false">关闭</option>
+                <option value="true">开启直播间监听</option>
+              </select>
+            </label>
+            <label>直播间房间号（逗号分隔多个）<input type="text" id="bili-rooms" placeholder="例如：21452505" /></label>
+          </div>
+          <div class="row">
+            <label style="flex-direction:row;align-items:center;gap:8px;flex:none;">
+              <input type="checkbox" id="bili-notify" checked /> 主播开播时主动通知主人
+            </label>
+            <label style="flex-direction:row;align-items:center;gap:8px;flex:none;">
+              <input type="checkbox" id="bili-mem" checked /> 下播后将直播余韵沉淀为短期记忆
+            </label>
+            <button class="primary" onclick="saveBiliConfig()"> 保存直播监听设置</button>
+          </div>
+          <div id="bili-events" style="display:flex;flex-direction:column;gap:6px;"></div>
+        </div>
+      </section>
+      <section class="tab-pane" id="tab-logs" aria-label="运行日志">
+        <div class="log-console">
+          <div class="row log-toolbar">
+            <label>级别
+              <select id="log-level">
+                <option value="DEBUG">全部</option>
+                <option value="INFO">信息及以上</option>
+                <option value="WARNING">警告及以上</option>
+                <option value="ERROR">仅错误</option>
+              </select>
+            </label>
+            <label><input id="log-live" type="checkbox" checked /> 自动刷新</label>
+            <button type="button" class="sm" id="log-refresh" title="立即刷新" aria-label="立即刷新">↻</button>
+            <button type="button" class="sm" id="log-clear" title="仅清空当前输出，不删除后台日志" disabled>Clear</button>
+            <button type="button" class="sm" id="log-copy" disabled>复制日志</button>
+            <button type="button" class="sm" id="log-export" disabled>保存日志</button>
+            <span class="log-status" id="log-status" role="status">未加载</span>
+          </div>
+          <div id="log-output" class="log-output" tabindex="0" aria-label="日志内容"></div>
+          <p id="log-export-path" class="log-export-path" role="status" hidden></p>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    /* 双模 RPC 通信桥：MCP iframe 走 postMessage，本地模式走 /api/rpc */
+    /**
+     * 双模 RPC 通信桥：
+     * 1. 若运行在 Antigravity MCP App iframe 中，通过 postMessage 完成 ui/initialize 握手并调用 tools/call；
+     * 2. 若在浏览器独立访问 http://127.0.0.1:8765，则通过 fetch('/api/rpc') 调用同构后端。
+     */
+    const inIframe = window.parent && window.parent !== window;
+    let mcpReady = false;
+    let rpcSeq = 1;
+    const pendingRpc = new Map();
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.style.display = "block";
+      setTimeout(() => { el.style.display = "none"; }, 2800);
+    }
+
+    function applyThemeTokens(ctx) {
+      if (!ctx) return;
+      if (ctx.styles && ctx.styles.variables) {
+        const root = document.documentElement.style;
+        for (const [k, v] of Object.entries(ctx.styles.variables)) {
+          root.setProperty(k, v);
+        }
+      }
+    }
+
+    window.addEventListener("message", (ev) => {
+      const msg = ev.data;
+      if (!msg || msg.jsonrpc !== "2.0") return;
+      if (msg.id && pendingRpc.has(msg.id)) {
+        const { resolve, reject } = pendingRpc.get(msg.id);
+        pendingRpc.delete(msg.id);
+        if (msg.error) reject(new Error(msg.error.message || "MCP 调用失败"));
+        else resolve(msg.result);
+      } else if (msg.method === "ui/notifications/host-context-changed") {
+        applyThemeTokens(msg.params);
+      }
+    });
+
+    function postMcpRequest(method, params, timeoutMs = 30000) {
+      return new Promise((resolve, reject) => {
+        const id = rpcSeq++;
+        pendingRpc.set(id, { resolve, reject });
+        window.parent.postMessage({ jsonrpc: "2.0", id, method, params: params || {} }, "*");
+        setTimeout(() => {
+          if (pendingRpc.has(id)) {
+            pendingRpc.delete(id);
+            reject(new Error("MCP 请求超时"));
+          }
+        }, timeoutMs);
+      });
+    }
+
+    async function initBridge() {
+      const badge = document.getElementById("bridge-mode");
+      if (inIframe) {
+        try {
+          const res = await postMcpRequest("ui/initialize", {
+            appInfo: { name: "GeminiGirl", version: "0.1.5.5" },
+            appCapabilities: {},
+            protocolVersion: "2026-01-26"
+          });
+          applyThemeTokens(res && res.hostContext);
+          window.parent.postMessage({ jsonrpc: "2.0", method: "ui/notifications/initialized", params: {} }, "*");
+          mcpReady = true;
+          badge.textContent = "Antigravity MCP App";
+          return;
+        } catch (e) {
+          console.warn("MCP 初始化回退至本地 HTTP：", e);
+        }
+      }
+      badge.textContent = "本地 WebUI 服务";
+    }
+
+    // 工具映射表：将统一 action 映射到对应的 MCP tool 名称
+    const ACTION_TO_TOOL = {
+      dashboard_state: "companion_dashboard_state",
+      runtime_logs: "companion_runtime_logs",
+      set_model: "companion_set_model",
+      manage_api: "companion_manage_api",
+      manage_memory: "companion_manage_memory",
+      manage_persona: "companion_manage_persona",
+      manage_skills: "companion_manage_skills",
+      manage_proactive: "companion_manage_proactive",
+      manage_channels: "companion_manage_channels",
+      manage_bilibili_browse: "companion_manage_bilibili",
+      simulate_chat: "companion_manage_channels",
+    };
+
+    let localAdminToken = "";
+    async function callApi(action, params = {}) {
+      if (mcpReady) {
+        const toolName = ACTION_TO_TOOL[action] || "companion_dashboard_state";
+        const args = action === "simulate_chat" ? { op: "simulate_chat", ...params } : params;
+        const modelRequest = action === "simulate_chat" || (action === "manage_api" && params.op === "test_image");
+        const result = await postMcpRequest("tools/call", { name: toolName, arguments: args }, modelRequest ? 300000 : 30000);
+        if (result && result.structuredContent) return result.structuredContent;
+        if (result && result.content && result.content[0]) return JSON.parse(result.content[0].text);
+        return result;
+      }
+      if (inIframe) throw new Error("未连接 Antigravity 控制面板");
+      const request = () => fetch("/api/rpc", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Authorization": `Bearer ${localAdminToken}` },
+        body: JSON.stringify({ action, params }),
+        redirect: "error",
+      });
+      let resp = await request();
+      if (resp.status === 401) {
+        localAdminToken = (window.prompt("请输入本机 config.json 中的 web_ui.admin_token") || "").trim();
+        if (!localAdminToken) throw new Error("未输入管理令牌");
+        resp = await request();
+        if (resp.status === 401) localAdminToken = "";
+      }
+      const json = await resp.json();
+      if (!json.ok) throw new Error(json.error || "请求失败");
+      return json.data;
+    }
+    /* 运行日志面板：分级过滤、实时刷新、复制与导出 */
+
+    const logLevels = { DEBUG: 10, INFO: 20, WARNING: 30, ERROR: 40, CRITICAL: 50 };
+    const logLevel = document.getElementById("log-level");
+    const logLive = document.getElementById("log-live");
+    const logOutput = document.getElementById("log-output");
+    const logStatus = document.getElementById("log-status");
+    const logClear = document.getElementById("log-clear");
+    const logCopy = document.getElementById("log-copy");
+    const logExport = document.getElementById("log-export");
+    const logExportPath = document.getElementById("log-export-path");
+    let logEntries = [], logStream = "", logCursor = 0, logTimer = null;
+    let logLoading = false, logExporting = false;
+
+    const selectedLogs = () => logEntries.filter((entry) => logLevels[entry.level] >= logLevels[logLevel.value]);
+    const logLine = (entry) => `[${entry.timestamp}] [${entry.level}] [${entry.source}] ${entry.message}`;
+
+    function renderLogs(forceFollow = false) {
+      const recent = selectedLogs();
+      const follow = forceFollow || logOutput.scrollHeight - logOutput.clientHeight - logOutput.scrollTop < 24;
+      const previousTop = logOutput.scrollTop;
+      const fragment = document.createDocumentFragment();
+      for (const entry of recent) {
+        const row = document.createElement("div");
+        row.className = `log-line ${entry.level}`;
+        row.textContent = logLine(entry);
+        fragment.appendChild(row);
+      }
+      logOutput.replaceChildren(fragment);
+      if (!recent.length) logOutput.textContent = logEntries.length ? "没有符合条件的日志" : "暂无日志";
+      logOutput.scrollTop = follow ? logOutput.scrollHeight : previousTop;
+      logClear.disabled = !logEntries.length;
+      logCopy.disabled = !recent.length;
+      logExport.disabled = !recent.length || logExporting;
+    }
+
+    function scheduleLogRefresh() {
+      clearTimeout(logTimer);
+      if (logLive.checked && !document.hidden && document.getElementById("tab-logs").classList.contains("active")) {
+        logTimer = setTimeout(refreshLogs, 2000);
+      }
+    }
+
+    async function refreshLogs() {
+      if (logLoading) return;
+      logLoading = true;
+      clearTimeout(logTimer);
+      try {
+        const batch = await callApi("runtime_logs", { op: "list", stream_id: logStream, after: logCursor });
+        if (!batch?.ok || !Array.isArray(batch.entries)) throw new Error(batch?.error || "日志服务未返回有效数据");
+        logStream = batch.stream_id;
+        logCursor = batch.cursor;
+        if (batch.reset || batch.entries.length || logEntries[0]?.id < batch.oldest) {
+          logEntries = (batch.reset ? batch.entries : logEntries.concat(batch.entries)).filter((entry) => entry.id >= batch.oldest);
+          renderLogs(batch.reset);
+        }
+        logStatus.classList.remove("error");
+        logStatus.textContent = `${selectedLogs().length} / ${logEntries.length} 条`;
+      } catch (e) {
+        logStatus.textContent = "读取失败：" + e.message;
+        logStatus.classList.add("error");
+      } finally {
+        logLoading = false;
+        scheduleLogRefresh();
+      }
+    }
+
+    document.getElementById("log-refresh").addEventListener("click", refreshLogs);
+    logClear.addEventListener("click", () => {
+      if (!logEntries.length) return;
+      logEntries = [];
+      logExportPath.hidden = true;
+      renderLogs(true);
+      logStatus.classList.remove("error");
+      logStatus.textContent = "0 / 0 条（已清屏）";
+      showToast("已清空当前日志输出（未删除后台日志）");
+    });
+    logLevel.addEventListener("change", () => {
+      renderLogs(true);
+      if (!logStatus.classList.contains("error")) logStatus.textContent = `${selectedLogs().length} / ${logEntries.length} 条`;
+    });
+    logLive.addEventListener("change", () => logLive.checked ? refreshLogs() : scheduleLogRefresh());
+    document.addEventListener("visibilitychange", scheduleLogRefresh);
+    logCopy.addEventListener("click", async () => {
+      const text = selectedLogs().map(logLine).join("\n");
+      if (!text) return;
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast("日志已复制");
+      } catch (_) {
+        const selection = window.getSelection();
+        if (!selection) { showToast("剪贴板不可用"); return; }
+        const range = document.createRange();
+        range.selectNodeContents(logOutput);
+        selection.removeAllRanges();
+        selection.addRange(range);
+        try {
+          if (document.execCommand("copy")) {
+            selection.removeAllRanges();
+            showToast("日志已复制");
+            return;
+          }
+        } catch (_) { }
+        // Freeze the selected text so a refresh cannot clear the selection.
+        logLive.checked = false;
+        scheduleLogRefresh();
+        showToast("剪贴板不可用，日志已选中，可按 Ctrl+C 复制");
+      }
+    });
+    logExport.addEventListener("click", async () => {
+      const text = selectedLogs().map(logLine).join("\n");
+      if (!text || logExporting) return;
+      logExportPath.hidden = true;
+      logExporting = true;
+      logExport.disabled = true;
+      try {
+        const result = await callApi("runtime_logs", {
+          op: "export", level: logLevel.value, stream_id: logStream,
+          first: logEntries[0].id, last: logCursor,
+        });
+        if (!result?.ok) throw new Error(result?.error || "日志保存失败");
+        logExportPath.textContent = "已保存：" + result.path;
+        showToast("日志已保存到插件 log 文件夹");
+      } catch (e) {
+        logExportPath.textContent = "保存失败：" + e.message;
+      } finally {
+        logExportPath.hidden = false;
+        logExporting = false;
+        logExport.disabled = !selectedLogs().length;
+      }
+    });
+    /* 顶部导航选项卡切换 */
+
+    // 导航切换
+    function switchTab(tabId) {
+      document.querySelectorAll(".nav-btn").forEach((b) => b.classList.toggle("active", b.dataset.tab === tabId));
+      document.querySelectorAll(".tab-pane").forEach((p) => p.classList.toggle("active", p.id === tabId));
+      if (tabId === "tab-logs") refreshLogs();
+      else clearTimeout(logTimer);
+    }
+    document.querySelectorAll(".nav-btn").forEach((btn) => {
+      btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+    });
+    /* 全局状态拉取与渲染（状态胶囊、连接诊断、模型下拉回填） */
+
+    // 状态刷新
+    let globalState = null;
+    let isMutatingVersion = false;
+
+    async function refreshAll() {
+      try {
+        globalState = await callApi("dashboard_state");
+        renderState(globalState);
+        await Promise.all([loadMemories(), loadPersonaPage(), loadSkills(), loadProactiveLogs()]);
+      } catch (e) {
+        showToast("加载状态失败：" + e.message);
+      }
+    }
+
+    function populateModelSelect(selectId, routeId, selectedModel) {
+      const sel = document.getElementById(selectId);
+      const catalog = (globalState && globalState.model_catalog) || {};
+      const list = catalog[routeId] || catalog["antigravity"] || [];
+      let optionsHtml = list.map((m) => `<option value="${escapeAttr(m.id)}">${escapeHtml(m.name || m.id)}${m.vision ? " " : ""}</option>`).join("");
+      if (selectedModel && !list.some((m) => m.id === selectedModel)) {
+        optionsHtml = `<option value="${escapeAttr(selectedModel)}">${escapeHtml(selectedModel)} (当前)</option>` + optionsHtml;
+      }
+      if (!optionsHtml) {
+        optionsHtml = `<option value="">（暂无可用模型，请先拉取）</option>`;
+      }
+      sel.innerHTML = optionsHtml;
+      if (selectedModel) sel.value = selectedModel;
+    }
+
+    function onRouteChange(targetKind) {
+      if (!globalState) return;
+      if (targetKind === "chat") {
+        const r = document.getElementById("cfg-active-route").value;
+        const catalog = globalState.model_catalog || {};
+        const first = (catalog[r] && catalog[r][0] && catalog[r][0].id) || "";
+        populateModelSelect("cfg-default-model", r, first);
+      } else if (targetKind === "vision") {
+        const r = document.getElementById("vis-provider").value;
+        const catalog = globalState.model_catalog || {};
+        const first = (catalog[r] && catalog[r][0] && catalog[r][0].id) || "";
+        populateModelSelect("vis-model", r, first);
+      }
+    }
+
+    function onVisionModeChange() {
+      const mode = document.getElementById("vis-mode").value;
+      const disabled = mode !== "dedicated";
+      document.getElementById("vis-provider").disabled = disabled;
+      document.getElementById("vis-model").disabled = disabled;
+    }
+
+    function renderState(s) {
+      document.getElementById("pill-model").textContent = `模型：${s.active_route}:${s.active_model} (${s.thinking_level})`;
+      document.getElementById("pill-persona").textContent = `人设：${s.active_persona.name}`;
+      document.getElementById("pill-memory").textContent = `记忆：${s.memory_stats.total} 条`;
+      document.getElementById("pill-proactive").textContent = `主动：${s.proactive.enabled ? s.proactive.frequency_preset : "已关闭"}`;
+      document.getElementById("pill-bind").textContent = "绑定口令：本机配置";
+
+      // 连接诊断横幅与状态标签
+      const diag = s.antigravity_status || {};
+      const diagTag = document.getElementById("agy-diag-tag");
+      const diagBanner = document.getElementById("chat-diag-banner");
+      const localOk = !!diag.local_ready;
+      const extReady = Number(diag.external_ready_count || 0);
+      if (localOk) {
+        diagTag.textContent = diag.sidecar_ready ? " Sidecar 本地桥接已就绪" : (diag.sdk_ready ? " 本地 SDK (Key) 已就绪" : " 本地 Connect 已就绪");
+        diagTag.className = "tag ok";
+        diagBanner.style.display = "none";
+      } else if (extReady > 0) {
+        diagTag.textContent = ` 已配 ${extReady} 个第三方 API`;
+        diagTag.className = "tag ok";
+        diagBanner.style.display = "none";
+      } else {
+        diagTag.textContent = " 本地未连（需重启桌面端拉起 Sidecar 或配 API）";
+        diagTag.className = "tag pin";
+        diagBanner.style.display = "block";
+        diagBanner.innerHTML = `提示：若您刚安装插件，请<strong>重启一次 Antigravity 桌面端</strong>让内置 Sidecar 自动连接本地模型；或前往 <strong>「模型与第三方 API」</strong> 填入 Gemini API Key / 添加第三方备用 API。`;
+      }
+
+      // 路由与下拉模型列表填充
+      const routeOptions = `<option value="antigravity">Antigravity 本地客户端（原生直连）</option>` +
+        (s.external_providers || []).map((p) => `<option value="${escapeAttr(p.id)}">${escapeHtml(p.name)} (${p.protocol})</option>`).join("");
+      const routeSel = document.getElementById("cfg-active-route");
+      routeSel.innerHTML = routeOptions;
+      routeSel.value = (s.fallback && s.fallback.active_route) || "antigravity";
+
+      populateModelSelect("cfg-default-model", routeSel.value, s.active_model || "gemini-4-carbon");
+      populateModelSelect("cfg-bg-model", "antigravity", s.antigravity.bg_model || "gemini-3-flash");
+
+      document.getElementById("cfg-thinking-level").value = s.thinking_level || "medium";
+      document.getElementById("cfg-conn-mode").value = s.antigravity.connection_mode || "auto";
+      document.getElementById("cfg-gemini-key").value = s.antigravity.gemini_api_key || "";
+      document.getElementById("cfg-ls-address").value = s.antigravity.ls_address || "";
+      document.getElementById("cfg-csrf-token").value = s.antigravity.csrf_token || "";
+      document.getElementById("cfg-auto-fallback").checked = !!(s.fallback && s.fallback.auto_fallback_on_quota);
+      document.getElementById("cfg-show-thoughts").checked = !!s.antigravity.show_thoughts_summary;
+      const muteNotify = s.antigravity.mute_chat_notifications !== false;
+      document.getElementById("cfg-mute-notify").checked = muteNotify;
+      const quickMuteBtn = document.getElementById("btn-quick-mute");
+      if (quickMuteBtn) {
+        quickMuteBtn.textContent = muteNotify ? " 聊天通知：已关闭" : " 聊天通知：已开启";
+      }
+
+      // 独立视觉模型回填
+      const vis = s.vision || {};
+      document.getElementById("vis-mode").value = vis.mode || "follow_chat";
+      const visProvSel = document.getElementById("vis-provider");
+      visProvSel.innerHTML = routeOptions;
+      visProvSel.value = vis.provider_id || "antigravity";
+      populateModelSelect("vis-model", visProvSel.value, vis.model || "gemini-4-carbon");
+      onVisionModeChange();
+
+      // 独立生图配置回填
+      const ig = s.image_gen || {};
+      document.getElementById("imggen-enabled").value = String(!!ig.enabled);
+      document.getElementById("imggen-size").value = ig.default_size || "1024x1024";
+      document.getElementById("imggen-prefix").value = ig.style_prefix || "";
+
+      renderExternalProviders(s.external_providers || []);
+      renderImageProviders(ig.providers || [], ig.active_provider_id || "");
+      renderProactiveForm(s.proactive || {});
+      renderChannels(s.channels_status || {}, s.channels_config || {}, s.master || {});
+      renderBilibili(s.bilibili_live || {});
+      renderBilibiliBrowse(s.bilibili_browse || {});
+    }
+    /* 模型路由与第三方 API / 生图供应商管理 */
+
+    function renderExternalProviders(list) {
+      const box = document.getElementById("ext-provider-list");
+      if (!list.length) {
+        box.innerHTML = `<div style="color:var(--text-secondary);font-size:12.5px;">暂无第三方 API 供应商，添加后可自动拉取模型列表并在 Gemini 额度不足时自动切换。</div>`;
+        return;
+      }
+      box.innerHTML = list.map((p) => `
+        <div class="list-item">
+          <div>
+            <div>
+              <strong>${escapeHtml(p.name)}</strong>
+              <span class="tag">${p.protocol}</span>
+              <span class="tag ok">${escapeHtml(p.default_model || "未选模型")}</span>
+              <span class="tag">已识别 ${(p.models || []).length} 个模型</span>
+            </div>
+            <div style="font-size:12px;color:var(--text-secondary);">ID: ${escapeHtml(p.id)} ｜ ${escapeHtml(p.base_url)} ｜ Key: ${p.api_key ? "已配置" : "未填"}</div>
+          </div>
+          <div class="row">
+            <button class="sm" onclick="editExtProvider('${escapeAttr(p.id)}')"> 编辑</button>
+            <button class="sm" onclick="refreshProviderModels('${escapeAttr(p.id)}')"> 拉取模型</button>
+            <button class="sm" onclick="testProvider('${escapeAttr(p.id)}')"> 测试</button>
+            <button class="sm primary" onclick="useRoute('${escapeAttr(p.id)}')">设为当前</button>
+            <button class="sm danger" onclick="deleteProvider('${escapeAttr(p.id)}')">删除</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function resetExtForm() {
+      document.getElementById("ext-form-title").textContent = "第三方 API 供应商管理（新建模式）";
+      document.getElementById("ext-id").value = "";
+      document.getElementById("ext-name").value = "";
+      document.getElementById("ext-protocol").value = "openai";
+      document.getElementById("ext-url").value = "";
+      document.getElementById("ext-key").value = "";
+      document.getElementById("ext-model").value = "";
+      document.getElementById("ext-models-raw").value = "";
+      document.getElementById("ext-model-select").innerHTML = `<option value="">（可先拉取模型列表或下方手填）</option>`;
+      document.getElementById("ext-vision").checked = false;
+    }
+
+    function editExtProvider(id) {
+      const list = (globalState && globalState.external_providers) || [];
+      const p = list.find((item) => item.id === id);
+      if (!p) return;
+      document.getElementById("ext-form-title").textContent = `正在编辑供应商：${p.name}`;
+      document.getElementById("ext-id").value = p.id || "";
+      document.getElementById("ext-name").value = p.name || "";
+      document.getElementById("ext-protocol").value = p.protocol || "openai";
+      document.getElementById("ext-url").value = p.base_url || "";
+      document.getElementById("ext-key").value = p.api_key || "";
+      document.getElementById("ext-model").value = p.default_model || "";
+      document.getElementById("ext-models-raw").value = (p.models || []).join(", ");
+      document.getElementById("ext-vision").checked = !!p.supports_vision;
+      const sel = document.getElementById("ext-model-select");
+      sel.innerHTML = (p.models || []).map((m) => `<option value="${escapeAttr(m)}">${escapeHtml(m)}</option>`).join("") || `<option value="">（暂无）</option>`;
+      if (p.default_model) sel.value = p.default_model;
+      showToast("已载入供应商信息，可直接修改并保存");
+    }
+
+    async function fetchExtModelsBeforeSave() {
+      const protocol = document.getElementById("ext-protocol").value;
+      const base_url = document.getElementById("ext-url").value.trim();
+      const api_key = document.getElementById("ext-key").value.trim();
+      const id = document.getElementById("ext-id").value.trim();
+      showToast("正在请求接口自动识别模型列表...");
+      try {
+        const res = await callApi("manage_api", {
+          op: "fetch_models",
+          id: api_key && !api_key.includes("****") ? "" : id,
+          protocol,
+          base_url,
+          api_key: api_key.includes("****") ? "" : api_key,
+        });
+        if (!res.ok) return showToast("拉取失败：" + res.error);
+        const models = res.models || [];
+        if (!models.length) return showToast("接口未返回可用模型");
+        const sel = document.getElementById("ext-model-select");
+        sel.innerHTML = models.map((m) => `<option value="${escapeAttr(m)}">${escapeHtml(m)}</option>`).join("");
+        document.getElementById("ext-models-raw").value = models.join(", ");
+        if (!document.getElementById("ext-model").value.trim()) {
+          document.getElementById("ext-model").value = models[0];
+          sel.value = models[0];
+        }
+        showToast(` 成功识别 ${models.length} 个模型，已填充到下拉列表`);
+      } catch (e) {
+        showToast("拉取异常：" + e.message);
+      }
+    }
+
+    async function refreshProviderModels(id) {
+      showToast("正在拉取 " + id + " 的最新模型列表...");
+      const res = await callApi("manage_api", { op: "fetch_models", id });
+      if (!res.ok) return showToast("拉取失败：" + res.error);
+      showToast(` 已同步 ${(res.models || []).length} 个模型`);
+      await refreshAll();
+    }
+
+    async function refreshRouteModels() {
+      const route = document.getElementById("cfg-active-route").value;
+      await refreshProviderModels(route);
+    }
+
+    async function saveModelConfig() {
+      try {
+        const route = document.getElementById("cfg-active-route").value;
+        const modelRaw = document.getElementById("cfg-default-model").value.trim();
+        const modelArg = route === "antigravity" ? `antigravity:${modelRaw}` : `${route}:${modelRaw}`;
+        const saved = await callApi("set_model", {
+          model: modelArg,
+          thinking_level: document.getElementById("cfg-thinking-level").value,
+          bg_model: document.getElementById("cfg-bg-model").value.trim(),
+          connection_mode: document.getElementById("cfg-conn-mode").value,
+          gemini_api_key: document.getElementById("cfg-gemini-key").value.trim(),
+          ls_address: document.getElementById("cfg-ls-address").value.trim(),
+          csrf_token: document.getElementById("cfg-csrf-token").value.trim(),
+          auto_fallback_on_quota: document.getElementById("cfg-auto-fallback").checked,
+          show_thoughts_summary: document.getElementById("cfg-show-thoughts").checked,
+          mute_chat_notifications: document.getElementById("cfg-mute-notify").checked,
+          vision: {
+            mode: document.getElementById("vis-mode").value,
+            provider_id: document.getElementById("vis-provider").value,
+            model: document.getElementById("vis-model").value,
+          },
+        });
+        if (saved.ok === false) throw new Error(saved.error);
+        showToast("已保存模型、视觉与思考等级配置");
+        await refreshAll();
+      } catch (e) { showToast("保存失败：" + e.message); }
+    }
+
+    async function toggleQuickMuteNotify() {
+      const cur = globalState && globalState.antigravity ? (globalState.antigravity.mute_chat_notifications !== false) : true;
+      const nextVal = !cur;
+      try {
+        await callApi("set_model", { mute_chat_notifications: nextVal });
+        showToast(nextVal
+          ? " 已关闭机器人聊天时 Antigravity 右下角通知（仅限本插件会话）"
+          : " 已开启机器人聊天时 Antigravity 右下角通知");
+        await refreshAll();
+      } catch (e) {
+        showToast("设置失败：" + e.message);
+      }
+    }
+
+    async function upsertExternalApi() {
+      try {
+        const rawModels = document.getElementById("ext-models-raw").value;
+        const defModel = document.getElementById("ext-model").value.trim();
+        const models = rawModels ? rawModels.split(/[,，\s]+/).map((x) => x.trim()).filter(Boolean) : [];
+        if (defModel && !models.includes(defModel)) models.unshift(defModel);
+        await callApi("manage_api", {
+          op: "upsert",
+          provider: {
+            id: document.getElementById("ext-id").value.trim(),
+            name: document.getElementById("ext-name").value.trim(),
+            protocol: document.getElementById("ext-protocol").value,
+            base_url: document.getElementById("ext-url").value.trim(),
+            api_key: document.getElementById("ext-key").value.trim(),
+            default_model: defModel,
+            models,
+            supports_vision: document.getElementById("ext-vision").checked,
+            enabled: true,
+          },
+        });
+        showToast("第三方 API 供应商已保存");
+        resetExtForm();
+        await refreshAll();
+      } catch (e) { showToast("保存失败：" + e.message); }
+    }
+
+    // 独立生图供应商管理
+    function renderImageProviders(list, activeId) {
+      const box = document.getElementById("img-provider-list");
+      if (!list.length) {
+        box.innerHTML = `<div style="color:var(--text-secondary);font-size:12.5px;">暂无生图模型供应商，添加后可在聊天中发送 /draw 进行画图。</div>`;
+        return;
+      }
+      box.innerHTML = list.map((p) => `
+        <div class="list-item">
+          <div>
+            <div>
+              <strong>${escapeHtml(p.name)}</strong>
+              <span class="tag">${p.protocol}</span>
+              <span class="tag">${escapeHtml(p.default_model || "默认")}</span>
+              ${p.id === activeId ? '<span class="tag ok">当前默认</span>' : ''}
+            </div>
+            <div style="font-size:12px;color:var(--text-secondary);">${escapeHtml(p.base_url)}</div>
+          </div>
+          <div class="row">
+            <button class="sm" onclick="testImageProvider('${escapeAttr(p.id)}')"> 测试生图</button>
+            <button class="sm primary" onclick="useImageProvider('${escapeAttr(p.id)}')">设为默认</button>
+            <button class="sm danger" onclick="deleteImageProvider('${escapeAttr(p.id)}')">删除</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function resetImgForm() {
+      document.getElementById("imgp-id").value = "";
+      document.getElementById("imgp-name").value = "";
+      document.getElementById("imgp-url").value = "";
+      document.getElementById("imgp-key").value = "";
+      document.getElementById("imgp-model").value = "";
+    }
+
+    async function upsertImageApi() {
+      try {
+        const url = document.getElementById("imgp-url").value.trim();
+        if (url) {
+          const provider = await callApi("manage_api", {
+            op: "upsert_image",
+            provider: {
+              id: document.getElementById("imgp-id").value.trim(),
+              name: document.getElementById("imgp-name").value.trim(),
+              protocol: document.getElementById("imgp-protocol").value,
+              base_url: url,
+              api_key: document.getElementById("imgp-key").value.trim(),
+              default_model: document.getElementById("imgp-model").value.trim(),
+              enabled: true,
+            },
+          });
+          if (provider.ok === false) throw new Error(provider.error);
+        }
+        const settings = await callApi("manage_api", {
+          op: "update_image_cfg",
+          config: {
+            enabled: document.getElementById("imggen-enabled").value === "true",
+            default_size: document.getElementById("imggen-size").value,
+            style_prefix: document.getElementById("imggen-prefix").value.trim(),
+          },
+        });
+        if (settings.ok === false) throw new Error(settings.error);
+        if (url) resetImgForm();
+        showToast("生图模型设置已保存");
+        await refreshAll();
+      } catch (e) { showToast("保存生图配置失败：" + e.message); }
+    }
+
+    async function useImageProvider(id) {
+      await callApi("manage_api", { op: "use_image", id });
+      showToast("已切换默认生图模型：" + id);
+      await refreshAll();
+    }
+
+    async function deleteImageProvider(id) {
+      await callApi("manage_api", { op: "delete_image", id });
+      showToast("已删除生图供应商：" + id);
+      await refreshAll();
+    }
+
+    async function testImageProvider(id) {
+      showToast("正在调用生图模型测试出图，请稍候...");
+      const preview = document.getElementById("img-test-preview");
+      let res;
+      try { res = await callApi("manage_api", { op: "test_image", id }); }
+      catch (e) { res = { ok: false, error: e.message }; }
+      if (!res.ok) {
+        preview.style.display = "none";
+        return showToast(" 生图测试失败：" + res.error);
+      }
+      preview.style.display = "block";
+      preview.innerHTML = `<div style="font-size:12px;color:var(--success);margin-bottom:6px;"> 生图成功 (${res.latency_ms}ms, ${res.width}x${res.height})</div><img src="${res.image_base64}" style="max-width:260px;border-radius:8px;border:1px solid var(--border-color);" />`;
+    }
+
+    async function testProvider(id) {
+      showToast("正在测试连接 " + id + " ...");
+      try {
+        const res = await callApi("manage_api", { op: "test", id });
+        if (res.ok) showToast(` ${id} 连接成功 (${res.latency_ms}ms)`);
+        else showToast(` ${id} 失败：${res.error}`);
+      } catch (e) { showToast("测试异常：" + e.message); }
+    }
+
+    async function useRoute(id) {
+      await callApi("manage_api", { op: "use", id });
+      showToast("已切换主路由到 " + id);
+      await refreshAll();
+    }
+
+    async function deleteProvider(id) {
+      await callApi("manage_api", { op: "delete", id });
+      showToast("已删除供应商 " + id);
+      await refreshAll();
+    }
+    /* 记忆管理中心（分类浏览、检索、增删、置顶、提取） */
+
+    // 记忆管理（含二级菜单与自动读取最近记忆）
+    let currentMemoryTab = "durable";
+
+    function switchMemoryTab(tab) {
+      currentMemoryTab = tab || "durable";
+      document.querySelectorAll("#mem-subnav [data-mem-tab]").forEach((btn) => {
+        btn.classList.toggle("primary", btn.dataset.memTab === currentMemoryTab);
+      });
+      const clearBtn = document.getElementById("mem-btn-clear-source");
+      if (clearBtn) {
+        clearBtn.style.display = currentMemoryTab === "proactive" ? "inline-flex" : "none";
+      }
+      loadMemories();
+    }
+
+    async function loadMemories() {
+      const kw = document.getElementById("mem-search-kw").value.trim();
+      let res;
+      if (currentMemoryTab === "forgotten") {
+        res = await callApi("manage_memory", { op: "forgotten", limit: 100 });
+      } else if (kw) {
+        const searchParams = {
+          op: "search", query: kw, keyword: kw,
+          exclude_source_kinds: ["bilibili_browse"],
+        };
+        if (currentMemoryTab === "short") {
+          searchParams.retention = "short";
+          searchParams.exclude_source_kinds.push("proactive");
+        } else if (currentMemoryTab === "proactive") searchParams.source_kind = "proactive";
+        else if (currentMemoryTab === "durable") searchParams.exclude_short = true;
+        res = await callApi("manage_memory", searchParams);
+      } else {
+        const params = { op: "list", auto_sync: true, exclude_source_kinds: ["bilibili_browse"] };
+        if (currentMemoryTab === "durable") params.exclude_short = true;
+        else if (currentMemoryTab === "short") {
+          params.retention = "short";
+          params.exclude_source_kinds.push("proactive");
+        } else if (currentMemoryTab === "proactive") params.source_kind = "proactive";
+        res = await callApi("manage_memory", params);
+      }
+      if (res && res.stats) {
+        const st = res.stats;
+        const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = String(val || 0); };
+        setTxt("mem-cnt-durable", st.durable);
+        setTxt("mem-cnt-short", st.ordinary_short);
+        setTxt("mem-cnt-proactive", st.proactive);
+        setTxt("mem-cnt-all", st.total);
+      }
+      const box = document.getElementById("memory-list");
+      const items = res.items || [];
+      if (!items.length) {
+        box.innerHTML = `<div style="color:var(--text-secondary);">${currentMemoryTab === "forgotten" ? "遗忘档案为空。" : "当前分类下暂无记忆条目。"}</div>`;
+        return;
+      }
+      if (currentMemoryTab === "forgotten") {
+        box.innerHTML = items.map((m) => `
+          <div class="list-item">
+            <div><span class="tag">已遗忘长期记忆</span> <strong>${escapeHtml(m.domain)}</strong>
+              <div>${escapeHtml(m.content)}</div>
+              <div style="font-size:11.5px;color:var(--text-secondary);">原记忆 #${m.original_memory_id} ｜ 遗忘于 ${escapeHtml(m.forgotten_at)}</div>
+            </div>
+          </div>
+        `).join("");
+        return;
+      }
+      box.innerHTML = items.map((m) => `
+        <div class="list-item">
+          <div>
+            <div>
+              <span class="tag ${m.memory_type === 'pinned' ? 'pin' : ''}">${escapeHtml(m.memory_type)}</span>
+              <span class="tag">${m.retention === 'short' ? '短期' : '长期'}</span>
+              <span class="tag">${escapeHtml(m.domain)}</span>
+              <strong>#${m.id}</strong> ${escapeHtml(m.content)}
+            </div>
+            <div style="font-size:11.5px;color:var(--text-secondary);">来源：${escapeHtml(m.source_kind)} ｜ 置信度：${m.confidence}${m.valid_to ? ` ｜ 到期：${escapeHtml(m.valid_to)}` : ""}</div>
+          </div>
+          <div class="row">
+            <button class="sm" onclick="togglePin(${m.id}, ${m.memory_type !== 'pinned'})">${m.memory_type === 'pinned' ? '取消置顶' : '置顶'}</button>
+            <button class="sm danger" onclick="deleteMemory(${m.id})">${m.retention === 'short' ? '遗忘' : '遗忘并归档'}</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    async function addMemory() {
+      const content = document.getElementById("mem-add-content").value.trim();
+      if (!content) return showToast("请输入记忆内容");
+      const scope = document.getElementById("mem-add-scope").value;
+      let source_kind = "manual";
+      let retention = "durable";
+      if (scope === "proactive") { source_kind = "proactive"; retention = "short"; }
+      else if (scope === "manual_short") { source_kind = "manual"; retention = "short"; }
+
+      await callApi("manage_memory", {
+        op: "add",
+        memory_type: document.getElementById("mem-add-type").value,
+        domain: document.getElementById("mem-add-domain").value,
+        source_kind,
+        retention,
+        content,
+      });
+      document.getElementById("mem-add-content").value = "";
+      showToast("已添加记忆");
+      await refreshAll();
+    }
+
+    async function clearCurrentMemorySource() {
+      if (currentMemoryTab !== "proactive") return;
+      const res = await callApi("manage_memory", { op: "clear_source", source_kind: currentMemoryTab });
+      showToast(`已清空 ${res.deleted_count || 0} 条记录`);
+      await refreshAll();
+    }
+
+    async function togglePin(id, pinned) {
+      await callApi("manage_memory", { op: "pin", id, pinned });
+      await loadMemories();
+    }
+
+    async function deleteMemory(id) {
+      await callApi("manage_memory", { op: "delete", id });
+      showToast("已删除记忆 #" + id);
+      await refreshAll();
+    }
+
+    async function extractMemoryNow() {
+      showToast("正在读取最近对话、刷 B 站与主动聊天记忆...");
+      const res = await callApi("manage_memory", { op: "extract_now" });
+      showToast(`同步提取完成，新增 ${res.extracted_count || 0} 条记忆`);
+      await refreshAll();
+    }
+    /* 人设档案与 Skill 工坊（导入、编辑、启停、AI 生成） */
+
+    // 人设与 Skill 工坊
+    let cachedSkills = [];
+
+    async function loadPersonaPage() {
+      const res = await callApi("manage_persona", { op: "list" });
+      const rel = res.relationship || {};
+      const active = res.active || {};
+      document.getElementById("rel-bot-name").value = rel.bot_self_name || active.name || "星璃";
+      document.getElementById("rel-master-nick").value = rel.master_nickname || "主人";
+      document.getElementById("rel-type").value = rel.relationship_type || "贴心陪伴伙伴";
+      document.getElementById("rel-birthday").value = rel.birthday || "";
+      document.getElementById("rel-notes").value = rel.interaction_notes || "";
+    }
+
+    async function saveRelationship() {
+      try {
+        await callApi("manage_persona", {
+          op: "update_relationship",
+          relationship: {
+            bot_self_name: document.getElementById("rel-bot-name").value.trim() || "星璃",
+            master_nickname: document.getElementById("rel-master-nick").value.trim() || "主人",
+            relationship_type: document.getElementById("rel-type").value.trim() || "贴心陪伴伙伴",
+            birthday: document.getElementById("rel-birthday").value.trim(),
+            interaction_notes: document.getElementById("rel-notes").value.trim(),
+          },
+        });
+        showToast("角色基础身份与关系档案已保存");
+        await refreshAll();
+      } catch (e) {
+        showToast("保存失败：" + e.message);
+      }
+    }
+
+    async function loadSkills() {
+      const res = await callApi("manage_skills", { op: "list" });
+      cachedSkills = res.skills || [];
+      renderLocalSkillDirs(res.local_skill_dirs || []);
+      const box = document.getElementById("skill-list");
+      if (!cachedSkills.length) {
+        box.innerHTML = `<div style="color:var(--text-secondary);">暂无 Skill 技能包。</div>`;
+        return;
+      }
+      box.innerHTML = cachedSkills.map((s) => {
+        const typeTag = s.always_on
+          ? `<span class="tag ok">常驻注入</span>`
+          : `<span class="tag">按需触发</span>`;
+        let srcTag = `<span class="tag">自定义</span>`;
+        if (s.source_kind === "local_dir") {
+          srcTag = `<span class="tag ok">本地目录</span>`;
+        } else if (s.is_builtin) {
+          srcTag = s.is_overridden ? `<span class="tag pin">预置 · 已自定义</span>` : `<span class="tag">预置</span>`;
+        }
+        const defaultTag = s.name === "default-persona" ? `<span class="tag pin">默认人设</span>` : "";
+        const trigText = (s.triggers && s.triggers.length)
+          ? `<div style="font-size:11.5px;color:var(--text-secondary);margin-top:3px;">触发词：${escapeHtml(s.triggers.join("、"))}</div>`
+          : "";
+        const pathText = s.source_kind === "local_dir" && s.source_path
+          ? `<div style="font-size:11px;color:var(--text-secondary);margin-top:2px;word-break:break-all;">来源：${escapeHtml(s.source_path)}</div>`
+          : "";
+        const canDelete = !s.is_builtin && s.source_kind !== "local_dir";
+        return `
+          <div class="list-item">
+            <div style="min-width:0;flex:1;">
+              <div><strong>${escapeHtml(s.name)}</strong> ${defaultTag} ${typeTag} ${srcTag}</div>
+              <div style="font-size:12px;color:var(--text-secondary);margin-top:2px;">${escapeHtml(s.description)}</div>
+              ${trigText}
+              ${pathText}
+            </div>
+            <div class="row" style="flex-shrink:0;">
+              <button class="sm" onclick="editSkill('${escapeAttr(s.name)}')"> 编辑</button>
+              <button class="sm ${s.enabled ? 'primary' : ''}" onclick="toggleSkill('${escapeAttr(s.name)}', ${!s.enabled})">${s.enabled ? "已挂载" : "已停用"}</button>
+              ${(s.is_builtin && s.is_overridden) ? `<button class="sm" onclick="resetSkill('${escapeAttr(s.name)}')"> 恢复默认</button>` : ""}
+              ${canDelete ? `<button class="sm danger" onclick="deleteSkill('${escapeAttr(s.name)}')">删除</button>` : ""}
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderLocalSkillDirs(dirs) {
+      const box = document.getElementById("local-skill-dirs-list");
+      if (!box) return;
+      if (!dirs.length) {
+        box.innerHTML = `<div style="font-size:12px;color:var(--text-secondary);">尚未挂载外部本地目录（可直接点击上方按钮导入文件/文件夹，或粘贴本地路径挂载实时目录）。</div>`;
+        return;
+      }
+      box.innerHTML = dirs.map((d) => `
+        <div class="list-item" style="padding:6px 10px;">
+          <span style="font-size:12px;word-break:break-all;"> ${escapeHtml(d)}</span>
+          <button class="sm danger" onclick="removeLocalSkillDir('${escapeAttr(d)}')">移除挂载</button>
+        </div>
+      `).join("");
+    }
+
+    async function _readChosenSkillFiles(fileList, onlySkillMd) {
+      const items = [];
+      for (const file of Array.from(fileList || [])) {
+        const fname = file.name || "";
+        if (!fname.toLowerCase().endsWith(".md") && !fname.toLowerCase().endsWith(".markdown")) continue;
+        if (onlySkillMd && fname.toLowerCase() !== "skill.md") continue;
+        const content = await file.text();
+        items.push({
+          filename: fname,
+          relative_path: file.webkitRelativePath || fname,
+          content,
+        });
+      }
+      if (!items.length && onlySkillMd) {
+        for (const file of Array.from(fileList || [])) {
+          const fname = file.name || "";
+          if (!fname.toLowerCase().endsWith(".md")) continue;
+          if (["readme.md", "agents.md"].includes(fname.toLowerCase())) continue;
+          items.push({
+            filename: fname,
+            relative_path: file.webkitRelativePath || fname,
+            content: await file.text(),
+          });
+        }
+      }
+      return items;
+    }
+
+    async function onLocalSkillFilesChosen(input) {
+      try {
+        const items = await _readChosenSkillFiles(input.files, false);
+        if (!items.length) return showToast("未选择有效的 .md / SKILL.md 文件");
+        const res = await callApi("manage_skills", { op: "import_files", files: items });
+        if (!res.ok) return showToast("导入失败：" + (res.error || "未知错误"));
+        showToast(` 成功导入 ${res.count} 个本地 Skill`);
+        await loadSkills();
+        if (res.count === 1 && res.imported && res.imported[0]) {
+          editSkill(res.imported[0].name);
+        }
+      } catch (e) {
+        showToast("导入失败：" + e.message);
+      } finally {
+        input.value = "";
+      }
+    }
+
+    async function onLocalSkillDirChosen(input) {
+      try {
+        const items = await _readChosenSkillFiles(input.files, true);
+        if (!items.length) return showToast("所选文件夹内未找到 SKILL.md 或 .md 技能文件");
+        const res = await callApi("manage_skills", { op: "import_files", files: items });
+        if (!res.ok) return showToast("批量导入失败：" + (res.error || "未知错误"));
+        showToast(` 已从文件夹批量导入 ${res.count} 个本地 Skill`);
+        await loadSkills();
+      } catch (e) {
+        showToast("批量导入失败：" + e.message);
+      } finally {
+        input.value = "";
+      }
+    }
+
+    async function importLocalSkillPath() {
+      const path = document.getElementById("sk-local-path").value.trim();
+      if (!path) return showToast("请先输入本地文件路径或目录路径");
+      try {
+        const res = await callApi("manage_skills", { op: "import_local_path", path });
+        if (!res.ok) return showToast("导入失败：" + (res.error || "未知错误"));
+        showToast(` 成功从路径导入 ${res.count} 个本地 Skill`);
+        await loadSkills();
+        if (res.count === 1 && res.imported && res.imported[0]) {
+          editSkill(res.imported[0].name);
+        }
+      } catch (e) {
+        showToast("导入失败：" + e.message);
+      }
+    }
+
+    async function addLocalSkillDir() {
+      const path = document.getElementById("sk-local-path").value.trim();
+      if (!path) return showToast("请先输入要挂载的本地 Skills 目录路径");
+      try {
+        const res = await callApi("manage_skills", { op: "add_local_dir", path });
+        if (!res.ok) return showToast("挂载失败：" + (res.error || "目录不存在"));
+        document.getElementById("sk-local-path").value = "";
+        showToast(" 已挂载本地 Skills 目录，后续修改将实时生效");
+        await loadSkills();
+      } catch (e) {
+        showToast("挂载失败：" + e.message);
+      }
+    }
+
+    async function removeLocalSkillDir(path) {
+      await callApi("manage_skills", { op: "remove_local_dir", path });
+      showToast("已移除本地目录挂载");
+      await loadSkills();
+    }
+
+    function editSkill(name) {
+      const s = cachedSkills.find((item) => item.name === name);
+      if (!s) return showToast("未找到 Skill：" + name);
+      document.getElementById("sk-editor-title").textContent = `正在编辑 Skill：${s.name} (SKILL.md)`;
+      document.getElementById("sk-name").value = s.name || "";
+      document.getElementById("sk-desc").value = s.description || "";
+      document.getElementById("sk-triggers").value = (s.triggers || []).join(", ");
+      document.getElementById("sk-always-on").checked = !!s.always_on;
+      document.getElementById("sk-body").value = s.body || "";
+      document.getElementById("sk-body").focus();
+      showToast(`已载入「${s.name}」到编辑器，修改后点击保存即可生效`);
+    }
+
+    function resetSkillEditor() {
+      document.getElementById("sk-editor-title").textContent = "新建自定义 Skill (SKILL.md)";
+      document.getElementById("sk-name").value = "";
+      document.getElementById("sk-desc").value = "";
+      document.getElementById("sk-triggers").value = "";
+      document.getElementById("sk-always-on").checked = false;
+      document.getElementById("sk-body").value = "";
+    }
+
+    async function toggleSkill(name, enabled) {
+      await callApi("manage_skills", { op: "toggle", name, enabled });
+      await loadSkills();
+    }
+
+    async function upsertSkill() {
+      const name = document.getElementById("sk-name").value.trim();
+      const description = document.getElementById("sk-desc").value.trim();
+      const body = document.getElementById("sk-body").value.trim();
+      const always_on = document.getElementById("sk-always-on").checked;
+      const triggers = document.getElementById("sk-triggers").value.split(/[,，]/).map((x) => x.trim()).filter(Boolean);
+      if (!name || !body) return showToast("请填写 Skill 标识和 SKILL.md 正文");
+      try {
+        await callApi("manage_skills", { op: "upsert", name, description, body, triggers, always_on });
+        showToast(` Skill「${name}」已保存并立即生效`);
+        await loadSkills();
+      } catch (e) {
+        showToast("保存失败：" + e.message);
+      }
+    }
+
+    async function resetSkill(name) {
+      await callApi("manage_skills", { op: "reset", name });
+      showToast(`已将「${name}」恢复为预置默认`);
+      await loadSkills();
+      if (document.getElementById("sk-name").value.trim() === name) {
+        editSkill(name);
+      }
+    }
+
+    async function deleteSkill(name) {
+      await callApi("manage_skills", { op: "delete", name });
+      showToast(`已删除自定义 Skill「${name}」`);
+      await loadSkills();
+    }
+
+    async function generateSkillForeground() {
+      const prompt = document.getElementById("sk-gen-prompt").value.trim();
+      if (!prompt) return showToast("请先输入想要生成的 Skill 或人设提示词");
+      const alwaysOn = document.getElementById("sk-gen-always").checked;
+      if (mcpReady) {
+        try {
+          const modeHint = alwaysOn
+            ? "这是一个常驻人设/核心规则 Skill，请将 always_on 设为 true，triggers 设为 []。"
+            : "请根据需求判断 always_on（核心人设设为 true，特定场景按需技能设为 false 并填写 triggers 中文关键词数组）。";
+          const instruction =
+            `请根据以下用户提示词，为 GeminiGirl 生成一个高质量的 SKILL.md 技能并立即调用工具 \`companion_manage_skills\`（参数 \`op="upsert"\`，包含 \`name\`、\`description\`、\`triggers\`、\`always_on\`、\`body\`）保存挂载；若用户要求修改默认人设，请使用 \`name="default-persona"\`。\n` +
+            `${modeHint}\n\n用户提示词：${prompt}`;
+          await postMcpRequest("ui/message", {
+            role: "user",
+            content: [{ type: "text", text: instruction }],
+          });
+          const stBox = document.getElementById("sk-gen-status");
+          document.getElementById("sk-gen-status-text").textContent = " 已发送到 Antigravity 前台对话生成并自动挂载，完成后点击右侧「刷新 Skill 列表」查看。";
+          stBox.style.display = "flex";
+          showToast("已发送生成请求到 Antigravity 前台对话窗口");
+          return;
+        } catch (e) {
+          showToast("前台消息发送失败，自动回退至面板内生成：" + e.message);
+        }
+      }
+      await generateSkillInPanel(true);
+    }
+
+    async function generateSkillInPanel(autoSave = false) {
+      const prompt = document.getElementById("sk-gen-prompt").value.trim();
+      if (!prompt) return showToast("请先输入想要生成的 Skill 或人设提示词");
+      const alwaysChecked = document.getElementById("sk-gen-always").checked;
+      showToast("正在调用当前主模型生成 Skill 草稿...");
+      try {
+        const res = await callApi("manage_skills", {
+          op: "generate",
+          prompt,
+          always_on: alwaysChecked ? true : undefined,
+          save: autoSave,
+        });
+        if (!res || !res.ok) {
+          return showToast(" 生成失败：" + ((res && res.error) || "未知错误"));
+        }
+        const d = res.draft || res.skill || {};
+        document.getElementById("sk-editor-title").textContent = `AI 生成草稿：${d.name || ""}`;
+        document.getElementById("sk-name").value = d.name || "";
+        document.getElementById("sk-desc").value = d.description || "";
+        document.getElementById("sk-triggers").value = (d.triggers || []).join(", ");
+        document.getElementById("sk-always-on").checked = !!d.always_on;
+        document.getElementById("sk-body").value = d.body || "";
+        if (res.saved) {
+          showToast(` 已生成并自动保存 Skill「${d.name}」`);
+          await loadSkills();
+        } else {
+          showToast(" 草稿已填入下方编辑器，可自由修改后点击保存");
+        }
+      } catch (e) {
+        showToast("生成异常：" + e.message);
+      }
+    }
+    /* 主动聊天频率控制与触发记录 */
+
+    // 主动聊天
+    function renderProactiveForm(p) {
+      document.getElementById("pro-enabled").value = String(!!p.enabled);
+      document.getElementById("pro-preset").value = p.frequency_preset || "balanced";
+      document.getElementById("pro-max-daily").value = p.max_daily_contacts ?? 4;
+      document.getElementById("pro-interval").value = p.min_interval_minutes ?? 120;
+      document.getElementById("pro-idle").value = p.min_idle_minutes ?? 45;
+      document.getElementById("pro-streak").value = p.max_unanswered_streak ?? 2;
+      document.getElementById("pro-qstart").value = p.quiet_start || "23:30";
+      document.getElementById("pro-qend").value = p.quiet_end || "08:00";
+      document.getElementById("pro-quiet").checked = p.quiet_enabled !== false;
+    }
+
+    async function saveProactiveConfig() {
+      await callApi("manage_proactive", {
+        op: "update",
+        config: {
+          enabled: document.getElementById("pro-enabled").value === "true",
+          frequency_preset: document.getElementById("pro-preset").value,
+          max_daily_contacts: Number(document.getElementById("pro-max-daily").value),
+          min_interval_minutes: Number(document.getElementById("pro-interval").value),
+          min_idle_minutes: Number(document.getElementById("pro-idle").value),
+          max_unanswered_streak: Number(document.getElementById("pro-streak").value),
+          quiet_start: document.getElementById("pro-qstart").value.trim(),
+          quiet_end: document.getElementById("pro-qend").value.trim(),
+          quiet_enabled: document.getElementById("pro-quiet").checked,
+          pause_until: "",
+        },
+      });
+      showToast("主动聊天配置已保存");
+      await refreshAll();
+    }
+
+    async function pauseProactive(minutes) {
+      await callApi("manage_proactive", { op: "pause", minutes });
+      showToast(`已暂停主动聊天 ${minutes} 分钟`);
+      await refreshAll();
+    }
+
+    async function testProactiveNow() {
+      showToast("正在生成主动测试消息...");
+      const res = await callApi("manage_proactive", { op: "test" });
+      if (res.triggered) showToast(" 生成成功：" + (res.message || "").slice(0, 50));
+      else showToast(" 未触发：" + res.reason);
+      await loadProactiveLogs();
+    }
+
+    async function loadProactiveLogs() {
+      const res = await callApi("manage_proactive", { op: "status" });
+      const box = document.getElementById("proactive-logs");
+      const logs = res.logs || [];
+      box.innerHTML = logs.slice(0, 8).map((l) => `
+        <div class="list-item">
+          <div>
+            <span class="tag ${l.delivered ? 'ok' : ''}">${l.decision}</span>
+            <span class="tag">${l.trigger_type}</span>
+            ${escapeHtml(l.message_preview || l.reason)}
+          </div>
+          <span style="font-size:11px;color:var(--text-secondary);">${(l.created_at || "").slice(0, 19).replace("T", " ")}</span>
+        </div>
+      `).join("");
+    }
+    /* 聊天机器人连接（QQ 官方 / QQ 个人号 / 微信等渠道配置与扫码登录） */
+
+    // 聊天机器人连接配置（支持腾讯官方 QQ 机器人 / QQ 扫码账密登录）
+    const CHANNEL_FIELDS = {
+      qq_official: {
+        label: " 腾讯官方 QQ 机器人 (API v2)",
+        docNote: "官方开放平台 bot.q.qq.com ｜ 支持单聊、群 @、频道及 WebSocket / Webhook(Ed25519)",
+        fields: [
+          { key: "mode", label: "接入模式", type: "select", options: [["websocket", "WebSocket 长连接 (推荐)"], ["webhook", "HTTP Webhook 回调 (Ed25519)"]] },
+          { key: "app_id", label: "机器人 AppID", placeholder: "在 QQ 开放平台获取" },
+          { key: "client_secret", label: "机器人 ClientSecret", secret: true, placeholder: "AppSecret" },
+          { key: "sandbox", label: "沙箱测试环境", type: "checkbox" },
+          { key: "webhook_port", label: "Webhook 本地端口（仅 Webhook 模式）", type: "number", defaultVal: 8768 },
+          { key: "allow_groups", label: "群 OpenID 白名单（逗号分隔，留空不限）", type: "csv" },
+        ],
+      },
+      qq: {
+        label: " QQ 个人号 (扫码 / 账密 / OneBot v11)",
+        docNote: "支持本机 NapCatQQ / Lagrange WebUI 一键扫码或账密登录 + OneBot v11 收发消息",
+        hasLoginPanel: "qq",
+        fields: [
+          { key: "mode", label: "WS 模式", type: "select", options: [["forward_ws", "正向 WS (连协议端)"], ["reverse_ws", "反向 WS (等协议端连入)"]] },
+          { key: "ws_url", label: "OneBot 正向 WS 地址", placeholder: "ws://127.0.0.1:3001" },
+          { key: "reverse_port", label: "反向 WS 监听端口", type: "number", defaultVal: 8766 },
+          { key: "access_token", label: "OneBot Access Token", secret: true },
+          { key: "webui_url", label: "协议端 WebUI 登录地址", placeholder: "http://127.0.0.1:6099" },
+          { key: "webui_token", label: "WebUI Token", secret: true },
+        ],
+      },
+      wechat: {
+        hidden: true,
+        label: " 微信 (扫码登录 Gewechat / 企业微信)",
+        docNote: "内置本地回调服务，支持 Gewechat / WeChatPad 手机微信扫码登录与企业微信直连",
+        hasLoginPanel: "wechat",
+        fields: [
+          { key: "mode", label: "微信模式", type: "select", options: [["gewechat", "个人微信扫码 (Gewechat / WeChatPad)"], ["wecom", "企业微信自建应用 (WeCom)"]] },
+          { key: "gewechat_base_url", label: "Gewechat API 地址", placeholder: "http://127.0.0.1:2531/v2/api" },
+          { key: "gewechat_token", label: "Gewechat Token", secret: true },
+          { key: "gewechat_app_id", label: "Gewechat AppID（扫码自动分配）" },
+          { key: "webhook_port", label: "本地回调监听端口", type: "number", defaultVal: 8769 },
+          { key: "wecom_corp_id", label: "企微 CorpID" },
+          { key: "wecom_agent_id", label: "企微 AgentID" },
+          { key: "wecom_secret", label: "企微 Secret", secret: true },
+          { key: "wecom_token", label: "企微回调 Token", secret: true },
+          { key: "wecom_encoding_aes_key", label: "企微 EncodingAESKey", secret: true },
+        ],
+      },
+      telegram: {
+        hidden: true,
+        label: " Telegram Bot",
+        fields: [
+          { key: "bot_token", label: "Bot Token", secret: true },
+          { key: "proxy", label: "HTTP 代理 (可选)" },
+        ],
+      },
+      discord: {
+        hidden: true,
+        label: " Discord Bot",
+        fields: [
+          { key: "bot_token", label: "Bot Token", secret: true },
+          { key: "proxy", label: "HTTP 代理 (可选)" },
+        ],
+      },
+      feishu: {
+        hidden: true,
+        label: " 飞书 Feishu (WS 长连接)",
+        fields: [
+          { key: "mode", label: "模式", type: "select", options: [["websocket", "官方长连接 (推荐)"], ["webhook", "Webhook 回调"]] },
+          { key: "app_id", label: "App ID" },
+          { key: "app_secret", label: "App Secret", secret: true },
+        ],
+      },
+    };
+
+    const channelLoginUi = {};
+    const channelPollTimers = {};
+
+    function _renderLoginArea(ch, cfg, st) {
+      const state = channelLoginUi[ch] || {};
+      const qrImgSrc = state.qr_base64
+        ? `data:image/png;base64,${state.qr_base64}`
+        : "";
+      const qrBox = (qrImgSrc || state.qr_url || state.statusText) ? `
+        <div style="margin-top:8px;padding:10px;border:1px dashed var(--border);border-radius:8px;background:var(--bg-soft, rgba(255,255,255,0.03));">
+          ${qrImgSrc ? `<div style="text-align:center;margin-bottom:6px;"><img src="${qrImgSrc}" alt="登录二维码" style="width:168px;height:168px;border-radius:6px;background:#fff;padding:4px;" /></div>` : ""}
+          ${(!qrImgSrc && state.qr_url) ? `<div style="font-size:12px;word-break:break-all;margin-bottom:6px;">扫码链接：<a href="${escapeAttr(state.qr_url)}" target="_blank">${escapeHtml(state.qr_url)}</a></div>` : ""}
+          <div style="font-size:12px;color:var(--text-secondary);" id="login-msg-${ch}">${escapeHtml(state.statusText || "")}</div>
+          ${ch === "wechat" && state.needCaptcha ? `
+            <div class="row" style="margin-top:6px;">
+              <input type="text" id="wx-captcha" placeholder="输入异地登录验证码" style="max-width:160px;" />
+              <button class="sm primary" onclick="pollChannelLogin('wechat', true)">提交验证码</button>
+            </div>
+          ` : ""}
+        </div>
+      ` : "";
+
+      if (ch === "qq") {
+        const loggedInfo = st.bot_qq ? `当前账号：${st.bot_nickname || ""} (${st.bot_qq})` : (cfg.login_qq ? `上次登录 QQ：${cfg.login_qq}` : "尚未登录");
+        return `
+          <div style="border-top:1px solid var(--border);padding-top:8px;margin-top:4px;">
+            <div style="font-size:12px;color:var(--text-secondary);margin-bottom:6px;">${escapeHtml(loggedInfo)}</div>
+            <div class="row" style="flex-wrap:wrap;gap:6px;">
+              <button class="sm primary" onclick="startChannelQrLogin('qq')"> 扫码登录 QQ</button>
+              <button class="sm" onclick="pollChannelLogin('qq')"> 刷新登录态</button>
+              <button class="sm danger" onclick="logoutChannel('qq')"> 退出登录</button>
+            </div>
+            <div class="grid-2" style="margin-top:8px;">
+              <input type="text" id="qq-login-uin" placeholder="QQ 号（用于账密/快速登录）" value="${escapeAttr(cfg.login_qq || '')}" />
+              <input type="password" id="qq-login-pwd" placeholder="QQ 密码（留空则尝试快速登录）" />
+            </div>
+            <div class="row" style="margin-top:6px;">
+              <button class="sm" onclick="loginQqWithPassword()"> 账号密码 / 快速登录 QQ</button>
+            </div>
+            ${qrBox}
+          </div>
+        `;
+      }
+
+      if (ch === "wechat") {
+        const loggedInfo = st.wxid ? `当前微信：${st.nickname || ""} (${st.wxid})` : (cfg.gewechat_app_id ? `已分配 AppID：${cfg.gewechat_app_id}` : "尚未扫码登录");
+        return `
+          <div style="border-top:1px solid var(--border);padding-top:8px;margin-top:4px;">
+            <div style="font-size:12px;color:var(--text-secondary);margin-bottom:6px;">${escapeHtml(loggedInfo)}</div>
+            <div class="row" style="flex-wrap:wrap;gap:6px;">
+              <button class="sm primary" onclick="startChannelQrLogin('wechat')"> 扫码登录微信</button>
+              <button class="sm" onclick="pollChannelLogin('wechat')"> 检查扫码状态</button>
+              <button class="sm danger" onclick="logoutChannel('wechat')"> 退出微信登录</button>
+            </div>
+            ${qrBox}
+          </div>
+        `;
+      }
+      return "";
+    }
+
+    function renderChannels(statuses, configs, master) {
+      document.getElementById("m-pro-ch").value = master.default_proactive_channel || "";
+      document.getElementById("m-pro-chat").value = master.default_proactive_chat_id || "";
+      const grid = document.getElementById("channels-grid");
+      grid.innerHTML = Object.entries(CHANNEL_FIELDS).filter(([, meta]) => !meta.hidden).map(([ch, meta]) => {
+        const st = statuses[ch] || {};
+        const cfg = configs[ch] || {};
+        const inputs = meta.fields.map((f) => {
+          const fk = f.key;
+          const val = cfg[fk] ?? f.defaultVal ?? "";
+          if (f.type === "select") {
+            const opts = f.options.map(([ov, ol]) => `<option value="${escapeAttr(ov)}" ${String(val) === ov ? "selected" : ""}>${escapeHtml(ol)}</option>`).join("");
+            return `<label>${f.label}<select id="ch-${ch}-${fk}">${opts}</select></label>`;
+          }
+          if (f.type === "checkbox") {
+            return `<label style="flex-direction:row;align-items:center;gap:8px;flex:none;"><input type="checkbox" id="ch-${ch}-${fk}" ${val ? "checked" : ""} /> ${f.label}</label>`;
+          }
+          const displayVal = f.type === "csv" && Array.isArray(val) ? val.join(", ") : val;
+          const inputType = f.secret ? "password" : (f.type === "number" ? "number" : "text");
+          return `<label>${f.label}<input type="${inputType}" id="ch-${ch}-${fk}" value="${escapeAttr(displayVal)}" placeholder="${escapeAttr(f.placeholder || '')}" /></label>`;
+        }).join("");
+
+        const botBadge = (ch === "qq_official" && st.bot_info && st.bot_info.username)
+          ? `<span class="tag ok">${escapeHtml(st.bot_info.username)}</span>`
+          : "";
+        const errBanner = st.last_error
+          ? `<div style="font-size:12px;color:#f87171;background:rgba(248,113,113,0.1);padding:6px 8px;border-radius:6px;word-break:break-all;"> ${escapeHtml(st.last_error)}</div>`
+          : "";
+
+        return `
+          <div class="card">
+            <div class="card-title">
+              <span>${meta.label}</span>
+              <span style="display:flex;gap:6px;align-items:center;">
+                ${botBadge}
+                <span class="tag ${st.connected ? 'ok' : (st.last_error ? 'pin' : '')}">${st.connected ? "已连接" : (st.enabled ? "连接/重连中" : "未启用")}</span>
+              </span>
+            </div>
+            ${meta.docNote ? `<div style="font-size:12px;color:var(--text-secondary);">${escapeHtml(meta.docNote)}</div>` : ""}
+            <label style="flex-direction:row;align-items:center;gap:8px;flex:none;">
+              <input type="checkbox" id="ch-${ch}-enabled" ${cfg.enabled ? "checked" : ""} /> 启用该平台接入
+            </label>
+            ${inputs}
+            ${errBanner}
+            <div class="row" style="flex-wrap:wrap;gap:6px;">
+              <button class="primary sm" onclick="saveChannel('${ch}')"> 保存并连接</button>
+              ${ch === "qq_official" ? `<button class="sm" onclick="testQqOfficial()"> 测试官方凭证</button>` : ""}
+            </div>
+            ${meta.hasLoginPanel ? _renderLoginArea(ch, cfg, st) : ""}
+          </div>
+        `;
+      }).join("");
+    }
+
+    function _collectChannelForm(ch) {
+      const cfg = { enabled: document.getElementById(`ch-${ch}-enabled`).checked };
+      for (const f of CHANNEL_FIELDS[ch].fields) {
+        const el = document.getElementById(`ch-${ch}-${f.key}`);
+        if (!el) continue;
+        if (f.type === "checkbox") cfg[f.key] = !!el.checked;
+        else if (f.type === "number") cfg[f.key] = Number(el.value || f.defaultVal || 0);
+        else if (f.type === "csv") cfg[f.key] = el.value.split(/[,，\s]+/).map((x) => x.trim()).filter(Boolean);
+        else cfg[f.key] = el.value.trim();
+      }
+      return cfg;
+    }
+
+    async function saveChannel(ch, silent = false) {
+      const cfg = _collectChannelForm(ch);
+      const res = await callApi("manage_channels", { op: "update_channel", channel: ch, config: cfg });
+      if (!silent) {
+        showToast(`${ch.toUpperCase()} 配置已保存并重载`);
+        await refreshAll();
+      }
+      return res;
+    }
+
+    async function testQqOfficial() {
+      await saveChannel("qq_official", true);
+      showToast("正在校验 QQ 官方机器人 AppID / ClientSecret...");
+      const res = await callApi("manage_channels", { op: "channel_test", channel: "qq_official" });
+      if (res.ok) {
+        showToast(` 官方凭证有效 (${res.latency_ms}ms)｜网关：${res.gateway_url || "已就绪"}`);
+      } else {
+        showToast(` 校验失败：${res.error || "未知错误"}`);
+      }
+      await refreshAll();
+    }
+
+    async function startChannelQrLogin(ch) {
+      await saveChannel(ch, true);
+      if (channelPollTimers[ch]) {
+        clearInterval(channelPollTimers[ch]);
+        delete channelPollTimers[ch];
+      }
+      channelLoginUi[ch] = { statusText: "正在向协议网关请求登录二维码..." };
+      await refreshAll();
+      const res = await callApi("manage_channels", { op: "channel_login_start", channel: ch });
+      if (!res.ok) {
+        channelLoginUi[ch] = { statusText: ` ${res.error || "获取二维码失败"}` };
+        showToast(res.error || "获取二维码失败");
+        await refreshAll();
+        return;
+      }
+      if (res.logged_in) {
+        channelLoginUi[ch] = { statusText: ` 已登录：${res.nickname || res.account || ""}` };
+        showToast("已登录，无需重复扫码");
+        await refreshAll();
+        return;
+      }
+      channelLoginUi[ch] = {
+        qr_base64: res.qr_base64 || "",
+        qr_url: res.qr_url || "",
+        uuid: res.uuid || "",
+        statusText: res.message || "请用手机扫码并确认登录...",
+      };
+      await refreshAll();
+      channelPollTimers[ch] = setInterval(() => { pollChannelLogin(ch); }, 2500);
+    }
+
+    async function pollChannelLogin(ch, withCaptcha = false) {
+      const state = channelLoginUi[ch] || {};
+      const captchaEl = document.getElementById("wx-captcha");
+      const captcha = withCaptcha && captchaEl ? captchaEl.value.trim() : "";
+      const res = await callApi("manage_channels", {
+        op: "channel_login_poll",
+        channel: ch,
+        uuid: state.uuid || "",
+        captcha,
+      });
+      if (res.logged_in) {
+        if (channelPollTimers[ch]) {
+          clearInterval(channelPollTimers[ch]);
+          delete channelPollTimers[ch];
+        }
+        channelLoginUi[ch] = { statusText: ` 登录成功！当前账号：${res.nickname || ""} (${res.account || ""})` };
+        showToast(` ${ch.toUpperCase()} 登录成功并已自动启用连接！`);
+        await refreshAll();
+        return;
+      }
+      if (!res.ok) {
+        if (channelPollTimers[ch]) {
+          clearInterval(channelPollTimers[ch]);
+          delete channelPollTimers[ch];
+        }
+        channelLoginUi[ch] = { ...state, statusText: ` ${res.error || "检查状态失败"}` };
+        await refreshAll();
+        return;
+      }
+      channelLoginUi[ch] = {
+        ...state,
+        needCaptcha: res.status === "need_captcha",
+        statusText: res.message || "等待手机端确认...",
+      };
+      const msgEl = document.getElementById(`login-msg-${ch}`);
+      if (msgEl) msgEl.textContent = channelLoginUi[ch].statusText;
+      if (res.status === "need_captcha") await refreshAll();
+    }
+
+    async function loginQqWithPassword() {
+      await saveChannel("qq", true);
+      const account = (document.getElementById("qq-login-uin").value || "").trim();
+      const password = document.getElementById("qq-login-pwd").value || "";
+      if (!account) return showToast("请输入 QQ 账号");
+      channelLoginUi.qq = { statusText: "正在提交 QQ 登录请求..." };
+      await refreshAll();
+      const res = await callApi("manage_channels", { op: "channel_login_password", channel: "qq", account, password });
+      if (res.ok) {
+        channelLoginUi.qq = { statusText: ` ${res.message || "登录成功"}` };
+        showToast(" QQ 登录成功");
+      } else {
+        channelLoginUi.qq = { statusText: ` ${res.error || "登录失败"}` };
+        showToast(res.error || "登录失败");
+      }
+      await refreshAll();
+    }
+
+    async function logoutChannel(ch) {
+      if (channelPollTimers[ch]) {
+        clearInterval(channelPollTimers[ch]);
+        delete channelPollTimers[ch];
+      }
+      await callApi("manage_channels", { op: "channel_logout", channel: ch });
+      delete channelLoginUi[ch];
+      showToast(`已退出 ${ch.toUpperCase()} 登录`);
+      await refreshAll();
+    }
+
+    async function saveMasterTarget() {
+      await callApi("manage_channels", {
+        op: "update_master",
+        master: {
+          default_proactive_channel: document.getElementById("m-pro-ch").value,
+          default_proactive_chat_id: document.getElementById("m-pro-chat").value.trim(),
+        },
+      });
+      showToast("默认主动投递目标已保存");
+    }
+    /* B 站账号登录、自主刷视频与直播间监听 */
+
+    // B 站自主刷视频与账号登录
+    let biliQrTimer = null;
+    let biliQrSessionId = "";
+
+    function renderBilibiliBrowse(bb) {
+      const acc = bb.account || {};
+      const badge = document.getElementById("bili-acc-badge");
+      const info = document.getElementById("bili-acc-info");
+      if (acc.logged_in) {
+        badge.textContent = acc.can_interact ? " 已登录（可点赞评论）" : " 已登录（缺 bili_jct）";
+        badge.className = "tag ok";
+        info.textContent = `当前 B 站账号：${acc.account_name || ""}（UID: ${acc.account_uid || ""}）`;
+      } else {
+        badge.textContent = "未登录";
+        badge.className = "tag";
+        info.textContent = "尚未登录 B 站账号（未登录时仅可浏览全站热门，无法点赞/评论/发 B 站私信）。";
+      }
+
+      const cfg = bb.config || {};
+      const enabled = !!bb.enabled;
+      const bBadge = document.getElementById("bili-browse-badge");
+      bBadge.textContent = enabled ? ` 运行中（今日 ${bb.today_rounds || 0} 轮）` : "已关闭";
+      bBadge.className = enabled ? "tag ok" : "tag";
+
+      document.getElementById("bili-browse-enabled").value = String(enabled);
+      document.getElementById("bili-browse-interval").value = cfg.browse_interval_minutes || 90;
+      document.getElementById("bili-browse-rounds").value = cfg.max_daily_rounds || 4;
+      document.getElementById("bili-browse-max-comments").value = cfg.max_daily_comments ?? 2;
+      document.getElementById("bili-like-kws").value = (cfg.like_keywords || []).join(", ");
+      document.getElementById("bili-block-kws").value = (cfg.block_keywords || []).join(", ");
+      document.getElementById("bili-master-uid").value = cfg.master_uid || "";
+      document.getElementById("bili-master-name").value = cfg.master_name || "";
+      document.getElementById("bili-auto-like").checked = cfg.auto_like !== false;
+      document.getElementById("bili-auto-comment").checked = !!cfg.auto_comment;
+      document.getElementById("bili-share-master").checked = cfg.share_to_master !== false;
+      document.getElementById("bili-share-dm").checked = !!cfg.share_via_bili_dm;
+      document.getElementById("bili-save-mem").checked = cfg.save_memory !== false;
+
+      const logsEl = document.getElementById("bili-browse-logs");
+      const logs = bb.recent_logs || [];
+      logsEl.innerHTML = logs.length
+        ? logs.map((l) => {
+            const tags = [
+              l.liked ? "已赞" : "",
+              l.commented ? "已评" : "",
+              l.shared_to_master ? `已分享(${l.shared_channel || "主人"})` : "",
+            ].filter(Boolean).join(" ");
+            return `<div class="list-item" style="flex-direction:column;align-items:flex-start;gap:4px;">
+              <div><strong>${escapeHtml(l.title)}</strong> <span style="font-size:12px;color:var(--text-secondary);">(${escapeHtml(l.bvid)} · ${escapeHtml(l.author)})</span> ${tags ? `<span class="tag ok">${escapeHtml(tags)}</span>` : ""}</div>
+              <div style="font-size:12px;color:var(--text-secondary);"> ${escapeHtml(l.thought)}</div>
+            </div>`;
+          }).join("")
+        : `<div style="color:var(--text-secondary);">暂无自主刷 B 站记录。</div>`;
+    }
+
+    async function startBiliQrLogin() {
+      if (biliQrTimer) { clearInterval(biliQrTimer); biliQrTimer = null; }
+      const box = document.getElementById("bili-qr-box");
+      const img = document.getElementById("bili-qr-img");
+      const msg = document.getElementById("bili-qr-msg");
+      box.style.display = "block";
+      img.style.display = "none";
+      msg.textContent = "正在向 B 站申请登录二维码...";
+      try {
+        const res = await callApi("manage_bilibili_browse", { op: "qr_start" });
+        if (!res || !res.ok) {
+          msg.textContent = ` ${(res && res.error) || "获取二维码失败（若刚更新插件请重启 Antigravity 生效）"}`;
+          return;
+        }
+        biliQrSessionId = res.session_id || "";
+        if (res.qr_image) {
+          img.src = res.qr_image;
+          img.style.display = "block";
+        }
+        msg.textContent = res.message || "请用 B 站手机客户端扫码并确认登录";
+        biliQrTimer = setInterval(pollBiliQrLogin, 2200);
+      } catch (err) {
+        msg.textContent = ` 获取二维码异常：${err.message || err}`;
+      }
+    }
+
+    async function pollBiliQrLogin() {
+      if (!biliQrSessionId) return;
+      const msg = document.getElementById("bili-qr-msg");
+      const res = await callApi("manage_bilibili_browse", { op: "qr_poll", session_id: biliQrSessionId });
+      if (res.logged_in) {
+        if (biliQrTimer) { clearInterval(biliQrTimer); biliQrTimer = null; }
+        document.getElementById("bili-qr-box").style.display = "none";
+        showToast(res.message || "B 站账号登录成功！");
+        await refreshAll();
+        return;
+      }
+      if (!res.ok) {
+        if (biliQrTimer) { clearInterval(biliQrTimer); biliQrTimer = null; }
+        msg.textContent = ` ${res.error || "扫码已失效"}`;
+        return;
+      }
+      msg.textContent = res.message || "等待扫码...";
+    }
+
+    async function loginBiliWithCookie() {
+      const cookie = document.getElementById("bili-cookie-input").value.trim();
+      if (!cookie) { showToast("请先粘贴 B 站 Cookie"); return; }
+      const res = await callApi("manage_bilibili_browse", { op: "cookie_login", cookie });
+      if (res.ok) {
+        document.getElementById("bili-cookie-input").value = "";
+        showToast(res.message || "Cookie 登录成功");
+        await refreshAll();
+      } else {
+        showToast(`登录失败：${res.error || "未知错误"}`);
+      }
+    }
+
+    async function biliLogout() {
+      if (biliQrTimer) { clearInterval(biliQrTimer); biliQrTimer = null; }
+      await callApi("manage_bilibili_browse", { op: "logout" });
+      showToast("已退出 B 站账号");
+      await refreshAll();
+    }
+
+    async function saveBiliBrowseConfig() {
+      const splitList = (id) => document.getElementById(id).value.split(/[,，\n]+/).map((x) => x.trim()).filter(Boolean);
+      await callApi("manage_bilibili_browse", {
+        op: "update",
+        config: {
+          enabled: document.getElementById("bili-browse-enabled").value === "true",
+          browse_interval_minutes: Number(document.getElementById("bili-browse-interval").value || 90),
+          max_daily_rounds: Number(document.getElementById("bili-browse-rounds").value || 4),
+          max_daily_comments: Number(document.getElementById("bili-browse-max-comments").value || 2),
+          like_keywords: splitList("bili-like-kws"),
+          block_keywords: splitList("bili-block-kws"),
+          master_uid: document.getElementById("bili-master-uid").value.trim(),
+          master_name: document.getElementById("bili-master-name").value.trim(),
+          auto_like: document.getElementById("bili-auto-like").checked,
+          auto_comment: document.getElementById("bili-auto-comment").checked,
+          share_to_master: document.getElementById("bili-share-master").checked,
+          share_via_bili_dm: document.getElementById("bili-share-dm").checked,
+          save_memory: document.getElementById("bili-save-mem").checked,
+        },
+      });
+      showToast("自主刷 B 站配置已保存");
+      await refreshAll();
+    }
+
+    async function runBiliBrowseNow() {
+      showToast("正在自主刷 B 站挑选视频并生成感想...");
+      const res = await callApi("manage_bilibili_browse", { op: "browse_now" });
+      if (res.skipped) {
+        showToast(res.reason || "本轮跳过");
+      } else if (res.ok) {
+        showToast(`已刷到《${res.title}》`);
+      } else {
+        showToast(`执行失败：${res.error || "未知错误"}`);
+      }
+      await refreshAll();
+    }
+
+    // B 站直播间
+    function renderBilibili(b) {
+      document.getElementById("bili-enabled").value = String(!!b.enabled);
+      document.getElementById("bili-rooms").value = (b.room_ids || []).join(", ");
+      const evBox = document.getElementById("bili-events");
+      const evts = b.recent_events || [];
+      evBox.innerHTML = evts.length
+        ? evts.map((e) => `<div class="list-item"><span>[${e.event_type}] ${escapeHtml(e.username)}: ${escapeHtml(e.content)}</span></div>`).join("")
+        : `<div style="color:var(--text-secondary);">暂无最近直播弹幕记录。</div>`;
+    }
+
+    async function saveBiliConfig() {
+      const rooms = document.getElementById("bili-rooms").value.split(/[,，\s]+/).map((x) => x.trim()).filter(Boolean);
+      await callApi("manage_channels", {
+        op: "update_bilibili",
+        config: {
+          enabled: document.getElementById("bili-enabled").value === "true",
+          room_ids: rooms,
+          notify_on_live_start: document.getElementById("bili-notify").checked,
+          save_session_memory: document.getElementById("bili-mem").checked,
+        },
+      });
+      showToast("B 站直播间配置已保存");
+      await refreshAll();
+    }
+    /* 即时试聊：发送消息、渲染回复、错误卡片与转发 */
+
+    // 试聊发送
+    async function sendSimChat() {
+      const input = document.getElementById("chat-input");
+      const fileInput = document.getElementById("chat-image");
+      const text = input.value.trim();
+      const images_base64 = [];
+
+      if (fileInput.files && fileInput.files[0]) {
+        const b64 = await new Promise((resolve) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(String(reader.result || ""));
+          reader.readAsDataURL(fileInput.files[0]);
+        });
+        images_base64.push(b64);
+      }
+      if (!text && !images_base64.length) return;
+
+      appendChatMsg("user", text || "[图片]", "", "", images_base64);
+      input.value = "";
+      fileInput.value = "";
+
+      try {
+        const res = await callApi("simulate_chat", { text, images_base64 });
+        if (res && res.ok === false) {
+          appendChatErrorCard(res, text);
+          return;
+        }
+        const meta = `${res.provider_used || "cmd"}:${res.model_used || ""} · ${res.thinking_level || ""} · ${res.latency_ms || 0}ms${res.fallback_from ? " (降级自 " + res.fallback_from + ")" : ""}`;
+        appendChatMsg("bot", res.reply_text || (res.bubbles || []).join("\n"), meta, res.thoughts, res.images || []);
+      } catch (e) {
+        appendChatMsg("bot", " 发送失败：" + e.message);
+      }
+    }
+
+    function appendChatErrorCard(res, originalText) {
+      const box = document.getElementById("chat-box");
+      const div = document.createElement("div");
+      div.className = "msg bot";
+      const hintsHtml = (res.hints || []).map((h) => `<li>${escapeHtml(h)}</li>`).join("");
+      const agyBtn = mcpReady && originalText
+        ? `<button class="sm" onclick="forwardToAntigravityChat('${escapeAttr(originalText)}')"> 发送到当前 Antigravity 对话回复</button>`
+        : "";
+      div.innerHTML = `
+        <div style="color:var(--warning);font-weight:600;margin-bottom:4px;"> 暂时无法连接本地模型通道</div>
+        <div style="font-size:12.5px;margin-bottom:6px;">${escapeHtml(res.error || "")}</div>
+        ${hintsHtml ? `<ul style="padding-left:18px;font-size:12px;color:var(--text-secondary);margin-bottom:8px;">${hintsHtml}</ul>` : ""}
+        <div class="row">
+          <button class="sm primary" onclick="switchTab('tab-model')"> 前往添加第三方 API</button>
+          ${agyBtn}
+        </div>
+      `;
+      box.appendChild(div);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    async function forwardToAntigravityChat(text) {
+      try {
+        const persona = (globalState && globalState.active_persona && globalState.active_persona.name) || "星璃";
+        await postMcpRequest("ui/message", {
+          role: "user",
+          content: [{ type: "text", text: `请用 GeminiGirl 当前人设「${persona}」的口吻自然回复主人这句话：${text}` }],
+        });
+        showToast("已发送到当前 Antigravity 对话窗口");
+      } catch (e) {
+        showToast("发送失败：" + e.message);
+      }
+    }
+
+    function appendChatMsg(role, text, meta = "", thoughts = "", images = []) {
+      const box = document.getElementById("chat-box");
+      const div = document.createElement("div");
+      div.className = "msg " + role;
+      let html = "";
+      if (thoughts) {
+        html += `<details class="thought-box"><summary> 模型内部思考过程</summary><div>${escapeHtml(thoughts)}</div></details>`;
+      }
+      if (text) html += `<div>${escapeHtml(text)}</div>`;
+      if (images && images.length) {
+        html += images.map((src) => `<div style="margin-top:6px;"><img src="${src}" style="max-width:240px;border-radius:8px;border:1px solid var(--border-color);" /></div>`).join("");
+      }
+      if (meta) html += `<div class="msg-meta">${escapeHtml(meta)}</div>`;
+      div.innerHTML = html;
+      box.appendChild(div);
+      box.scrollTop = box.scrollHeight;
+    }
+    /* 通用工具函数（HTML / 属性转义） */
+
+    function escapeHtml(s) {
+      return String(s || "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    }
+    function escapeAttr(s) {
+      return String(s || "").replace(/"/g, "&quot;");
+    }
+    /* 主题切换控件与页面启动引导 */
+
+    const THEME_STORAGE_KEY = "geminigirl-theme";
+    const THEME_LABELS = { system: "跟随系统", light: "浅色面板", dark: "深色面板" };
+    function setTheme(mode) {
+      const safeMode = Object.hasOwn(THEME_LABELS, mode) ? mode : "system";
+      document.documentElement.dataset.theme = safeMode;
+      const toggle = document.getElementById("theme-toggle");
+      if (toggle) {
+        toggle.textContent = "外观：" + THEME_LABELS[safeMode];
+        toggle.setAttribute("aria-label", "当前外观：" + THEME_LABELS[safeMode] + "。点击切换");
+      }
+      try { localStorage.setItem(THEME_STORAGE_KEY, safeMode); } catch (_) { /* 隐私模式下仍可在当前会话切换 */ }
+    }
+    function cycleTheme() {
+      const modes = ["system", "light", "dark"];
+      const current = document.documentElement.dataset.theme || "system";
+      setTheme(modes[(modes.indexOf(current) + 1) % modes.length]);
+    }
+
+    (async function boot() {
+      setTheme(document.documentElement.dataset.theme || "system");
+      document.getElementById("theme-toggle")?.addEventListener("click", cycleTheme);
+      await initBridge();
+      await refreshAll();
+    })();
+  </script>
+</body>
+</html>
