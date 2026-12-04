@@ -67,6 +67,7 @@ GeminiGirl/
 ├── mcp_config.json             # MCP Server 配置模板
 ├── plugin.json                 # 插件清单 (v0.1.5.6)
 ├── pyproject.toml              # Python 包配置
+├──install_gemini_girl_deps.bat #一键安装依赖脚本
 └── requirements.txt            # 依赖清单
 ```
 
