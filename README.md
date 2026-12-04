@@ -76,7 +76,7 @@ GeminiGirl/
 
 ### 1. 安装依赖
 ```powershell
-pip install -r requirements.txt
+python -X utf8 -m pip install -r requirements.txt
 ```
 ### 解压插件后在插件根目录打开Powershell或cmd
 ### 2. 安装为 Antigravity 本地插件
